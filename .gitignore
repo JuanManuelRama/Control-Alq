@@ -11,3 +11,4 @@ local.properties
 /gradle
 /app/release
 /app/build
+/releases
