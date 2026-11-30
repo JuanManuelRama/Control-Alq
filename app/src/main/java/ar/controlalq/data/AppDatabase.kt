@@ -28,7 +28,7 @@ import ar.controlalq.data.entity.ServiceEntity
         BillEntity::class,
         BillItemEntity::class
     ],
-    version = 22,
+    version = 1,
     exportSchema = true
 )
 @ColumnTypeConverters(Converters::class)

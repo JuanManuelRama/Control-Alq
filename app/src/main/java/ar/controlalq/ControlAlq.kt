@@ -11,7 +11,7 @@ class ControlAlq : Application() {
         Room.databaseBuilder(
             applicationContext,
             AppDatabase::class.java,
-            "my-app.db",
+            "ControlAlq.db",
         ).build()
     }
 

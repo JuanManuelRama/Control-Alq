@@ -24,15 +24,21 @@ android {
     }
 
     buildTypes {
+        debug {
+           optimization {
+               enable = false
+           }
+        }
         release {
             optimization {
-                enable = false
+                isDebuggable = false
+                enable = true
             }
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
         compose = true

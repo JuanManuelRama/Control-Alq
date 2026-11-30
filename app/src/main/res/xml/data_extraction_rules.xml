@@ -1,19 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Data extraction rules for Android 12 (API 31) and higher.
+    Omitting <include> tags enables full backup of app data by default
+    (database, shared preferences, and internal files).
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- Full cloud backup enabled by default. Add <exclude> tags here if specific files should not be uploaded. -->
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <!-- Full device-to-device migration enabled by default. -->
     </device-transfer>
-    -->
 </data-extraction-rules>
