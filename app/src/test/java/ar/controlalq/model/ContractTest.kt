@@ -10,7 +10,7 @@ class ContractTest {
     private val finish = YearMonth.of(2026, 1)
 
     @Test
-    fun valueAtMonthAppliesOnlyAdjustmentsUpToAndIncludingMonth() {
+    fun valueAtMonthAppliesOnlyAdjustmentsUpToAndIncludingMonthAndRoundsToHundred() {
         val contract = contract(
             adjustments = listOf(
                 Adjustment(YearMonth.of(2025, 4), BigDecimal("0.10")),
@@ -18,9 +18,24 @@ class ContractTest {
             )
         )
 
-        assertMoney("1000.00", contract.valueAtMonth(YearMonth.of(2025, 3)))
-        assertMoney("1100.00", contract.valueAtMonth(YearMonth.of(2025, 4)))
-        assertMoney("1320.00", contract.valueAtMonth(YearMonth.of(2025, 7)))
+        assertMoney("1000", contract.valueAtMonth(YearMonth.of(2025, 3)))
+        assertMoney("1100", contract.valueAtMonth(YearMonth.of(2025, 4)))
+        assertMoney("1300", contract.valueAtMonth(YearMonth.of(2025, 7)))
+    }
+
+    @Test
+    fun valueAtMonthUsesHalfUpRoundingToNearestHundredAndAllowsZeroHike() {
+        val contract = contract(
+            adjustments = listOf(
+                Adjustment(YearMonth.of(2025, 4), BigDecimal("0.15")),
+                Adjustment(YearMonth.of(2025, 7), BigDecimal.ZERO),
+                Adjustment(YearMonth.of(2025, 10), BigDecimal("0.04"))
+            )
+        )
+
+        assertMoney("1200", contract.valueAtMonth(YearMonth.of(2025, 4)))
+        assertMoney("1200", contract.valueAtMonth(YearMonth.of(2025, 7)))
+        assertMoney("1200", contract.valueAtMonth(YearMonth.of(2025, 10)))
     }
 
     @Test
@@ -37,13 +52,13 @@ class ContractTest {
 
     @Test
     fun generateAdjustmentsUsesIntervalsStrictlyInsideContract() {
-        val adjustments = Contract.generateAdjustments(start, finish, adjustmentTime = 3, hike = BigDecimal("0.15"))
+        val adjustments = Contract.generateAdjustments(start, finish, adjustmentTime = 3)
 
         assertEquals(
             listOf(
-                Adjustment(YearMonth.of(2025, 4), BigDecimal("0.15"), frozen = true),
-                Adjustment(YearMonth.of(2025, 7), BigDecimal("0.15"), frozen = true),
-                Adjustment(YearMonth.of(2025, 10), BigDecimal("0.15"), frozen = true)
+                Adjustment(YearMonth.of(2025, 4)),
+                Adjustment(YearMonth.of(2025, 7)),
+                Adjustment(YearMonth.of(2025, 10))
             ),
             adjustments
         )

@@ -39,7 +39,7 @@ internal fun MonthFormItemContent(item: MonthFormItemState, error: Error, modifi
         value = item.value?.let(dates::shortMonth) ?: "",
         onValueChange = {},
         label = { Text(item.displayLabel) },
-        supportingText = { Text(error.message) },
+        supportingText = { Text(error.renderMessage()) },
         isError = error.hasMessage,
         readOnly = true,
         enabled = false,

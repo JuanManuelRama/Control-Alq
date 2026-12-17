@@ -60,7 +60,7 @@ class ContractDraftRestorationTest {
                     modifier = Modifier.verticalScroll(rememberScrollState()))
             }
         }
-        composeRule.onNodeWithText("1000.00").performScrollTo().performTextReplacement("1500")
+        composeRule.onNodeWithText("1000").performScrollTo().performTextReplacement("1500")
         restoration.emulateSavedInstanceStateRestore()
         composeRule.runOnIdle {
             assertEquals("1500", current.rent)

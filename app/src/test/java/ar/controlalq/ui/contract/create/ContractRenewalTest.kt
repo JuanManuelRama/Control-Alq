@@ -32,12 +32,11 @@ class ContractRenewalTest {
         assertEquals(contract.services, inputs.selectedServices)
         assertEquals(YearMonth.of(2027, 1), inputs.startMonth)
         assertEquals(YearMonth.of(2027, 12), inputs.endMonth)
-        assertEquals("1100.00", inputs.rent)
+        assertEquals("1100", inputs.rent)
         assertEquals("6", inputs.adjustmentTime)
-        assertEquals(0, BigDecimal.TEN.compareTo(inputs.fixedHike.toBigDecimal()))
     }
 
-    @Test fun variableOrUnknownHikesAreNotCopiedAsFixedHikes() {
+    @Test fun renewalPreservesIntervalAndRoundsFinalRentToHundred() {
         val adjustments = listOf(
             Adjustment(YearMonth.of(2026, 4), BigDecimal("0.10")),
             Adjustment(YearMonth.of(2026, 7), null),
@@ -45,8 +44,7 @@ class ContractRenewalTest {
         )
         val inputs = contract.copy(adjustments = adjustments).renewalInputs()
         assertEquals("3", inputs.adjustmentTime)
-        assertEquals("", inputs.fixedHike)
-        assertEquals("1320.00", inputs.rent)
+        assertEquals("1300", inputs.rent)
     }
 
     @Test fun singleMonthAndIrregularSchedulesDoNotInventAnInterval() {
@@ -59,6 +57,5 @@ class ContractRenewalTest {
             Adjustment(YearMonth.of(2026, 8), BigDecimal("0.10")),
         )).renewalInputs()
         assertEquals("", irregular.adjustmentTime)
-        assertEquals("", irregular.fixedHike)
     }
 }

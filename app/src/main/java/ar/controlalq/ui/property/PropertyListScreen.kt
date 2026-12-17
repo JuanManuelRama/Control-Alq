@@ -1,4 +1,4 @@
-package ar.controlalq.ui.property
+﻿package ar.controlalq.ui.property
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.LightMode
+import ar.controlalq.data.settings.ThemeMode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,7 +63,8 @@ private data class PropertySelection(val property: Property? = null)
 fun PropertyListScreen(
     viewModel: PropertyListViewModel,
     onTabSelected: (RootTab) -> Unit,
-    onSettingsClick: () -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeToggle: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status by viewModel.saveStatus.collectAsStateWithLifecycle()
@@ -116,8 +119,11 @@ fun PropertyListScreen(
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.title_properties)) }, actions = {
-                IconButton(onClick = onSettingsClick, enabled = !busy) {
-                    Icon(Icons.Default.Settings, stringResource(R.string.title_settings))
+                IconButton(onClick = onThemeModeToggle, enabled = !busy) {
+                    Icon(
+                        imageVector = if (themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                        contentDescription = stringResource(R.string.label_theme)
+                    )
                 }
             })
         },
@@ -245,3 +251,4 @@ private fun PropertyEditScreen(property: Property, owners: List<Owner>, status: 
         }
     }
 }
+

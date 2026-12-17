@@ -35,7 +35,7 @@ import ar.controlalq.ui.components.form.Cancel
 import ar.controlalq.ui.components.form.Form
 import ar.controlalq.ui.components.form.Validate
 import ar.controlalq.ui.components.form.isBigDecimal
-import ar.controlalq.ui.components.form.isPositive
+import ar.controlalq.ui.components.form.isNonNegative
 import ar.controlalq.ui.components.form.limitDecimals
 import ar.controlalq.ui.components.form.maxLen
 import ar.controlalq.ui.util.LocalNumberLocale
@@ -151,7 +151,7 @@ fun AdjustmentCard(
                             visualTransformation = numberTransformation,
                             modifiable = !saving,
                             keyboardOptions = KeyboardOptions(keyboardType =  KeyboardType.Decimal),
-                            validate = { Validate(it).maxLen(6).isBigDecimal().isPositive().limitDecimals(4) },
+                            validate = { Validate(it).maxLen(6).isBigDecimal().isNonNegative().limitDecimals(4) },
                             onValueChange = { if (!saving) percentage = it }
                         )
                     }

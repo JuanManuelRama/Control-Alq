@@ -9,9 +9,6 @@ sealed interface Route : NavKey
 data object PropertyList : Route
 
 @Serializable
-data object Settings : Route
-
-@Serializable
 data class ContractList(val isInactive: Boolean) : Route
 
 @Serializable

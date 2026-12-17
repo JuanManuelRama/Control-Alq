@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import ar.controlalq.data.settings.AppLanguage
 import ar.controlalq.data.settings.appLocale
 import ar.controlalq.ui.components.form.Form
 import org.junit.Assert.assertEquals
@@ -21,13 +20,13 @@ class NumberFormattersLocaleTest {
     @get:Rule val composeRule = createComposeRule()
 
     @Test fun languageChangesRefreshSeparatorsWithoutChangingInputOrGlobalLocale() {
-        var language by mutableStateOf(AppLanguage.ENGLISH)
+        var language by mutableStateOf(Locale.ENGLISH)
         val deviceLocale = Locale.forLanguageTag("es-AR")
         var input by mutableStateOf("1234.50")
         val defaultLocale = Locale.getDefault()
         composeRule.setContent {
             val configuration = Configuration(LocalConfiguration.current).apply {
-                setLocale(appLocale(language.locale, deviceLocale))
+                setLocale(appLocale(language, deviceLocale))
             }
             CompositionLocalProvider(LocalConfiguration provides configuration) {
                 val formatter = rememberNumberVisualTransformation()
@@ -44,10 +43,10 @@ class NumberFormattersLocaleTest {
             }
         }
         composeRule.onNodeWithText("1,234.50").assertExists()
-        composeRule.runOnIdle { language = AppLanguage.SPANISH }
+        composeRule.runOnIdle { language = Locale.forLanguageTag("es") }
         composeRule.onNodeWithText("1.234,50").assertExists()
         composeRule.onNodeWithText("1,234.50").assertDoesNotExist()
-        composeRule.runOnIdle { language = AppLanguage.ENGLISH }
+        composeRule.runOnIdle { language = Locale.ENGLISH }
         composeRule.onNodeWithText("1,234.50").assertExists()
         assertEquals(defaultLocale, Locale.getDefault())
         assertEquals("1234.50", input)

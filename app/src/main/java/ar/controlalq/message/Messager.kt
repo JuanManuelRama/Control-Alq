@@ -1,4 +1,4 @@
-package ar.controlalq.message
+﻿package ar.controlalq.message
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -10,58 +10,32 @@ import ar.controlalq.R
 import io.michaelrocks.libphonenumber.android.NumberParseException
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 
-enum class MessageSender{
-    WhatsApp {
-        override fun isAvailable(context: Context): Boolean {
-            return whatsAppPackage(context) != null
+object WhatsAppMessenger {
+    fun sendMessage(context: Context, rawPhone: String, message: String) {
+        val util = PhoneNumberUtil.createInstance(context.applicationContext)
+        val phone = whatsappPhoneNumber(rawPhone, context.resources.configuration.locales[0].country, util)
+        if (phone == null) {
+            Toast.makeText(context, context.getString(R.string.err_invalid_phone_country_code), Toast.LENGTH_LONG).show()
+            return
         }
-
-        override fun sendMessage(context: Context, rawPhone: String, message: String) {
-            val util = PhoneNumberUtil.createInstance(context.applicationContext)
-            val phone = whatsappPhoneNumber(rawPhone, context.resources.configuration.locales[0].country, util)
-            if (phone == null) {
-                Toast.makeText(context, context.getString(R.string.err_invalid_phone_country_code), Toast.LENGTH_LONG).show()
-                return
-            }
-            val packageName = whatsAppPackage(context)
-            if (packageName == null) {
-                Toast.makeText(context, context.getString(R.string.err_whatsapp_not_installed), Toast.LENGTH_SHORT).show()
-                return
-            }
-            val intent = Intent(
-                Intent.ACTION_VIEW,
-                "https://wa.me/$phone?text=${Uri.encode(message)}".toUri()
-            ).apply {
-                setPackage(packageName)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            try {
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(context, context.getString(R.string.err_whatsapp_not_installed), Toast.LENGTH_SHORT).show()
-            }
+        val packageName = whatsAppPackage(context)
+        if (packageName == null) {
+            Toast.makeText(context, context.getString(R.string.err_whatsapp_not_installed), Toast.LENGTH_SHORT).show()
+            return
         }
-    },
-
-    Sms {
-        override fun isAvailable(context: Context): Boolean = true
-
-        override fun sendMessage(context: Context, rawPhone: String, message: String) {
-            val intent = Intent(Intent.ACTION_SENDTO).apply {
-                data = "smsto:$rawPhone".toUri()
-                putExtra("sms_body", message)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            try {
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(context, context.getString(R.string.err_no_sms_app), Toast.LENGTH_SHORT).show()
-            }
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            "https://wa.me/$phone?text=${Uri.encode(message)}".toUri()
+        ).apply {
+            setPackage(packageName)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
-    };
-
-    abstract fun isAvailable(context: Context): Boolean
-    abstract fun sendMessage(context: Context, rawPhone: String, message: String)
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, context.getString(R.string.err_whatsapp_not_installed), Toast.LENGTH_SHORT).show()
+        }
+    }
 }
 
 private fun whatsAppPackage(context: Context): String? =

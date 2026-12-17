@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.model.Address
 import ar.controlalq.model.Contract
 import ar.controlalq.model.Owner
@@ -31,8 +32,9 @@ class ContractListScreenTest {
                 state = state,
                 onContractClick = {},
                 addContractClick = {},
+                themeMode = ThemeMode.SYSTEM,
+                onThemeModeToggle = {},
                 onTabSelected = {},
-                onSettingsClick = {}
             ) }
         }
         composeRule.onNodeWithText("Inactive contracts").assertIsDisplayed()
@@ -54,8 +56,9 @@ class ContractListScreenTest {
                     state = state,
                     onContractClick = {},
                     addContractClick = {},
+                    themeMode = ThemeMode.SYSTEM,
+                    onThemeModeToggle = {},
                     onTabSelected = {},
-                    onSettingsClick = {}
                 )
             }
         }

@@ -1,4 +1,4 @@
-package ar.controlalq.ui.contract.bill
+﻿package ar.controlalq.ui.contract.bill
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.controlalq.R
 import ar.controlalq.message.BillMessageFormatter
+import ar.controlalq.message.WhatsAppMessenger
 import ar.controlalq.ui.components.form.DiscardChangesDialog
 import ar.controlalq.ui.util.LocalNumberLocale
 import ar.controlalq.ui.util.rememberDateFormatters
@@ -46,7 +46,6 @@ fun BillScreen(
     val dates = rememberDateFormatters()
     val numberLocale = LocalNumberLocale.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val messageSender by viewModel.messageSender.collectAsStateWithLifecycle()
     var changedBillIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
     val onBack = {
@@ -134,7 +133,7 @@ fun BillScreen(
                         onSubmit = viewModel::save,
                         onMarkPaid = viewModel::markPaid,
                         onSendMessage = { draft ->
-                            messageSender.sendMessage(
+                            WhatsAppMessenger.sendMessage(
                                 context,
                                 draft.contract.tenant.phone,
                                 BillMessageFormatter.format(context, draft, dates.locale, numberLocale)

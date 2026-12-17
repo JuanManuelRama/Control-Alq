@@ -11,7 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
+import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.model.Contract
 import ar.controlalq.navigation.RootNavigationBar
 import ar.controlalq.navigation.RootTab
@@ -37,9 +39,10 @@ fun ContractListScreen(
     state: ContractListUiState,
     onContractClick: (Contract) -> Unit,
     addContractClick: () -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeToggle: () -> Unit,
     modifier: Modifier = Modifier,
     onTabSelected: (Boolean) -> Unit,
-    onSettingsClick: () -> Unit,
     onPropertiesClick: () -> Unit = {},
 ) {
     val isInactive = state.isInactive
@@ -62,10 +65,10 @@ fun ContractListScreen(
             TopAppBar(
                 title = { Text(if (isInactive) stringResource(R.string.title_inactive_contracts) else stringResource(R.string.title_active_contracts)) },
                 actions = {
-                    IconButton(onClick = onSettingsClick) {
+                    IconButton(onClick = onThemeModeToggle) {
                         Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.title_settings)
+                            imageVector = if (themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = stringResource(R.string.label_theme)
                         )
                     }
                 }

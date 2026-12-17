@@ -69,4 +69,22 @@ class ValidationsTest {
         assertEquals("value=7", valid.fold({ "value=$it" }, { "error=$it" }))
         assertEquals("error=broken", invalid.fold({ "value=$it" }, { "error=$it" }))
     }
+
+    @Test
+    fun nonNegativeAllowsZeroAndRejectsNegative() {
+        val nonNegativeValidation = 5
+        assertEquals(Validation.Valid(BigDecimal.ZERO), Validate("0").isBigDecimal(bigDecimalValidation).isNonNegative(nonNegativeValidation))
+        assertEquals(Validation.Valid(BigDecimal("12.5")), Validate("12.5").isBigDecimal(bigDecimalValidation).isNonNegative(nonNegativeValidation))
+        assertEquals(Validation.Invalid(nonNegativeValidation), Validate("-0.01").isBigDecimal(bigDecimalValidation).isNonNegative(nonNegativeValidation))
+    }
+
+    @Test
+    fun multipleOfRequiresExactDivisor() {
+        val multipleValidation = 6
+        assertEquals(Validation.Valid(350000L), Validate("350000").isLong(isLongValidation).isPositive(positiveValidation).isMultipleOf(100L, multipleValidation))
+        assertEquals(Validation.Valid(100L), Validate("100").isLong(isLongValidation).isPositive(positiveValidation).isMultipleOf(100L, multipleValidation))
+        assertEquals(Validation.Invalid(multipleValidation), Validate("350050").isLong(isLongValidation).isPositive(positiveValidation).isMultipleOf(100L, multipleValidation))
+        assertEquals(Validation.Invalid(positiveValidation), Validate("0").isLong(isLongValidation).isPositive(positiveValidation).isMultipleOf(100L, multipleValidation))
+        assertEquals(Validation.Invalid(isLongValidation), Validate("100.00").isLong(isLongValidation).isPositive(positiveValidation).isMultipleOf(100L, multipleValidation))
+    }
 }

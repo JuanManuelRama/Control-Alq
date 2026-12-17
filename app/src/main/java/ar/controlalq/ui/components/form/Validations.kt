@@ -94,10 +94,20 @@ fun Validation<BigDecimal>.isPositive(
     @StringRes messageRes: Int = R.string.validation_must_be_positive
 ): Validation<BigDecimal> = check(messageRes) { it > BigDecimal.ZERO }
 
+@JvmName("isNonNegativeBigDecimal")
+fun Validation<BigDecimal>.isNonNegative(
+    @StringRes messageRes: Int = R.string.validation_must_be_non_negative
+): Validation<BigDecimal> = check(messageRes) { it >= BigDecimal.ZERO }
+
 @JvmName("isPositiveLong")
 fun Validation<Long>.isPositive(
     @StringRes messageRes: Int = R.string.validation_must_be_positive
 ): Validation<Long> = check(messageRes) { it > 0.toLong() }
+
+fun Validation<Long>.isMultipleOf(
+    divisor: Long,
+    @StringRes messageRes: Int
+): Validation<Long> = check(messageRes) { it % divisor == 0L }
 fun Validation<BigDecimal>.limitDecimals(
     decimals: Int,
     @StringRes messageRes: Int = R.string.validation_max_decimals

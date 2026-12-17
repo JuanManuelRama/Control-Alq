@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.ui.AppViewModelFactory
 import ar.controlalq.ui.contract.ContractViewModel
 import ar.controlalq.ui.contract.bill.BillScreen
@@ -22,13 +23,13 @@ import ar.controlalq.ui.contract.create.RenewContractScreen
 import ar.controlalq.ui.contract.detail.ContractDetailScreen
 import ar.controlalq.ui.contract.list.ContractListScreen
 import ar.controlalq.ui.property.PropertyListScreen
-import ar.controlalq.ui.settings.SettingsScreen
-import ar.controlalq.ui.settings.SettingsViewModel
 
 @Composable
 fun AppNavigation(
     contractViewModel: ContractViewModel,
     viewModelFactory: AppViewModelFactory,
+    themeMode: ThemeMode,
+    onThemeModeToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(ContractList(isInactive = false))
@@ -55,7 +56,8 @@ fun AppNavigation(
                         state = listState,
                         onContractClick = { backStack.pushFrom(key, ContractDetail(it.id, route.isInactive)) },
                         addContractClick = { backStack.pushFrom(key, AddPropiedad) },
-                        onSettingsClick = { backStack.pushFrom(key, Settings) },
+                        themeMode = themeMode,
+                        onThemeModeToggle = onThemeModeToggle,
                         onPropertiesClick = {
                             val index = backStack.indexOf(route)
                             if (index >= 0) backStack[index] = PropertyList
@@ -71,25 +73,14 @@ fun AppNavigation(
                 is PropertyList -> NavEntry(route) {
                     PropertyListScreen(
                         viewModel = viewModel(factory = viewModelFactory),
-                        onSettingsClick = { backStack.pushFrom(key, Settings) },
+                        themeMode = themeMode,
+                        onThemeModeToggle = onThemeModeToggle,
                         onTabSelected = { tab ->
                             val index = backStack.indexOf(route)
                             if (index >= 0 && tab != RootTab.Properties) {
                                 backStack[index] = ContractList(isInactive = tab == RootTab.Inactive)
                             }
                         },
-                    )
-                }
-                is Settings -> NavEntry(route) {
-                    val settingsViewModel: SettingsViewModel = viewModel(factory = viewModelFactory)
-                    val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
-                    SettingsScreen(
-                        onBackClick = back,
-                        settings = settings,
-                        onThemeModeSelected = settingsViewModel::setThemeMode,
-                        onLanguageSelected = settingsViewModel::setLanguage,
-                        onMessageSenderSelected = settingsViewModel::setMessageSender,
-                        onNumberSeparatorSelected = settingsViewModel::setNumberSeparator,
                     )
                 }
                 is AddPropiedad -> NavEntry(route) {

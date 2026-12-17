@@ -1,4 +1,4 @@
-package ar.controlalq
+﻿package ar.controlalq
 
 import android.content.res.Configuration
 import android.os.Bundle
@@ -25,13 +25,12 @@ import ar.controlalq.data.repository.ContractRepository
 import ar.controlalq.data.repository.OwnerRepository
 import ar.controlalq.data.repository.PropertyRepository
 import ar.controlalq.data.repository.ServiceRepository
-import ar.controlalq.data.settings.AppLanguage
+import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.data.settings.appLocale
 import ar.controlalq.navigation.AppNavigation
 import ar.controlalq.ui.AppViewModelFactory
 import ar.controlalq.ui.contract.ContractViewModel
 import ar.controlalq.ui.theme.AppTheme
-import ar.controlalq.ui.util.LocalNumberLocale
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -43,9 +42,6 @@ class MainActivity : ComponentActivity() {
 
             val settingsRepository = application.settingsRepository
             val themeMode by settingsRepository.themeMode.collectAsStateWithLifecycle()
-            val language by settingsRepository.language.collectAsStateWithLifecycle()
-            val numberSeparator by settingsRepository.numberSeparator.collectAsStateWithLifecycle()
-            val deviceLocale = LocalConfiguration.current.locales[0]
 
             val factory = remember(application) {
                 AppViewModelFactory(
@@ -54,14 +50,17 @@ class MainActivity : ComponentActivity() {
                     serviceRepository = ServiceRepository(application.database.serviceDao()),
                     contractRepository = ContractRepository(application.database),
                     billStore = BillRepository(application.database.billDao()),
-                    settingsRepository = settingsRepository,
                 )
             }
 
             val contractViewModel: ContractViewModel by viewModels { factory }
 
-            CompositionLocalProvider(LocalNumberLocale provides numberSeparator.locale(deviceLocale)) {
-            LocalizedContent(language = language) {
+            val onThemeModeToggle = {
+                val nextMode = if (themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
+                settingsRepository.setThemeMode(nextMode)
+            }
+
+            SpanishLocalizedContent {
                 AppTheme(themeMode = themeMode) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
@@ -70,39 +69,25 @@ class MainActivity : ComponentActivity() {
                         AppNavigation(
                             contractViewModel = contractViewModel,
                             viewModelFactory = factory,
+                            themeMode = themeMode,
+                            onThemeModeToggle = onThemeModeToggle,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
             }
-            }
         }
     }
 
-    /**
-     * Wraps the provided [content] with localized [LocalContext] and [LocalConfiguration] values,
-     * ensuring dynamic runtime language switching while preserving device region settings.
-     *
-     * This helper function:
-     * 1. Resolves an app-specific [Locale] combining the target [AppLanguage] with device region preferences.
-     * 2. Sets [Locale.setDefault] when the locale changes.
-     * 3. Creates a localized [Configuration] and wraps the current [android.content.Context] via [android.content.Context.createConfigurationContext].
-     * 4. Provides [LocalContext], [LocalConfiguration], and [LocalActivityResultRegistryOwner] to all descendant composables via [CompositionLocalProvider].
-     *
-     * @param language The active [AppLanguage] selected in app settings.
-     * @param content The composable UI tree to be rendered under the localized context.
-     */
     @Composable
-    private fun LocalizedContent(
-        language: AppLanguage,
+    private fun SpanishLocalizedContent(
         content: @Composable () -> Unit,
     ) {
         val currentContext = LocalContext.current
         val currentConfiguration = LocalConfiguration.current
 
-        // Read the device configuration before providing the app-localized configuration.
-        val locale = remember(language, currentConfiguration) {
-            appLocale(language.locale, currentConfiguration.locales[0])
+        val locale = remember(currentConfiguration) {
+            appLocale(SPANISH_LOCALE, currentConfiguration.locales[0])
         }
 
         LaunchedEffect(locale) {
@@ -115,7 +100,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val localizedContext = remember(language, currentContext, localizedConfiguration) {
+        val localizedContext = remember(currentContext, localizedConfiguration) {
             currentContext.createConfigurationContext(localizedConfiguration)
         }
 
@@ -134,5 +119,9 @@ class MainActivity : ComponentActivity() {
         CompositionLocalProvider(*providers) {
             content()
         }
+    }
+
+    companion object {
+        private val SPANISH_LOCALE: Locale = Locale.forLanguageTag("es")
     }
 }

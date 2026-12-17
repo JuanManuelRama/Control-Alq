@@ -1,6 +1,7 @@
 package ar.controlalq.model
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
@@ -20,7 +21,7 @@ data class Contract(
         var currentRent = rent
         List(totalMonths) { _ ->
             adjustments.find { it.time == currentMonth }?.amount?.let {
-                currentRent = currentRent.add(currentRent.multiply(it))
+                currentRent = roundToHundred(currentRent.add(currentRent.multiply(it)))
             }
             currentMonth = currentMonth.plusMonths(1.toLong())
             currentRent
@@ -50,21 +51,21 @@ data class Contract(
 
 
     companion object {
+        private val HUNDRED = BigDecimal(100)
+
+        fun roundToHundred(value: BigDecimal): BigDecimal =
+            value.movePointLeft(2).setScale(0, RoundingMode.HALF_UP).multiply(HUNDRED)
+
         fun generateAdjustments(
             startingMonth: YearMonth,
             finishingMonth: YearMonth,
-            adjustmentTime: Long? = null,
-            hike: BigDecimal? = null
+            adjustmentTime: Long? = null
         ): List<Adjustment> =
             if (adjustmentTime == null) emptyList()
             else generateSequence(startingMonth.plusMonths(adjustmentTime))
             { it.plusMonths(adjustmentTime) }
                 .takeWhile { it.isBefore(finishingMonth) }
-                .map { Adjustment(
-                    time = it,
-                    amount = hike,
-                    frozen = hike != null
-                ) }
+                .map { Adjustment(time = it) }
                 .toList()
     }
 }

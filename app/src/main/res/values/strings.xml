@@ -97,7 +97,6 @@
     <string name="label_finishing_month">Finishing month</string>
     <string name="header_adjustments">Adjustments</string>
     <string name="label_adjustment_time">Adjustment Time</string>
-    <string name="label_fixed_hike">Fixed Hike (%)</string>
 
     <!-- Contract Details Screen -->
     <string name="title_contract_details">Contract Details</string>
@@ -183,12 +182,13 @@
     <string name="validation_invalid_decimal">must be a valid decimal number</string>
     <string name="validation_invalid_number">must be a valid number</string>
     <string name="validation_must_be_positive">must be positive</string>
+    <string name="validation_must_be_non_negative">cannot be negative</string>
+    <string name="validation_last_two_digits_zero">must end in 00</string>
     <string name="validation_must_be_unique">must be unique</string>
     <string name="validation_max_decimals">mustn\'t have more than %1$d decimal places</string>
     <string name="validation_max_length">mustn\'t have more than %1$d characters</string>
     <string name="validation_invalid_characters">contains invalid characters</string>
     <string name="validation_end_month_after_start">must be on or after starting month</string>
-    <string name="validation_hike_requires_adjustment_time">can\'t have hikes without adjustment time</string>
     <string name="validation_payment_date_future">Payment date cannot be in the future</string>
     <string name="err_invalid_phone_number">Enter a valid phone number</string>
     <string name="err_invalid_phone_country_code">The tenant needs a valid phone number with a country code</string>

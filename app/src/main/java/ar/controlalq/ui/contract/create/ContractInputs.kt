@@ -8,7 +8,6 @@ import ar.controlalq.ui.components.picker.PickerInputs
 import ar.controlalq.ui.property.PropertyInputs
 import ar.controlalq.ui.service.ServiceInputs
 import kotlinx.serialization.Serializable
-import java.math.RoundingMode
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
@@ -18,7 +17,6 @@ data class ContractInputs(
     val tenantPhone: String = "",
     val selectedProperty: Property? = null,
     val rent: String = "",
-    val fixedHike: String = "",
     val selectedServices: List<Service> = emptyList(),
     @Serializable(with = YearMonthSerializer::class)
     val startMonth: YearMonth? = null,
@@ -39,18 +37,14 @@ fun Contract.renewalInputs(): ContractInputs {
         ChronoUnit.MONTHS.between(from, to)
     }
     val interval = intervals.distinct().singleOrNull()?.takeIf { it > 0 }
-    // Only uniform, known rates can prefill a fixed hike for the new term.
-    val rates = adjustments.map { it.amount?.stripTrailingZeros() }.distinct()
-    val fixedRate = if (interval != null) rates.singleOrNull() else null
     return ContractInputs(
         tenantName = tenant.name,
         tenantPhone = tenant.phone,
         selectedProperty = property,
         selectedServices = services,
-        rent = valueAtMonth(finishingMonth).setScale(2, RoundingMode.HALF_UP).toPlainString(),
+        rent = Contract.roundToHundred(valueAtMonth(finishingMonth)).toPlainString(),
         startMonth = start,
         endMonth = start.plusMonths(duration),
         adjustmentTime = interval?.toString().orEmpty(),
-        fixedHike = fixedRate?.movePointRight(2)?.toPlainString().orEmpty()
     )
 }

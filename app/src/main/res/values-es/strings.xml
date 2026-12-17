@@ -97,7 +97,6 @@
     <string name="label_finishing_month">Mes de finalización</string>
     <string name="header_adjustments">Ajustes</string>
     <string name="label_adjustment_time">Frecuencia de ajuste</string>
-    <string name="label_fixed_hike">Aumento fijo (%)</string>
 
     <!-- Contract Details Screen -->
     <string name="title_contract_details">Detalles del Contrato</string>
@@ -180,12 +179,13 @@
     <string name="validation_invalid_decimal">debe ser un número decimal válido</string>
     <string name="validation_invalid_number">debe ser un número válido</string>
     <string name="validation_must_be_positive">debe ser positivo</string>
+    <string name="validation_must_be_non_negative">no puede ser negativo</string>
+    <string name="validation_last_two_digits_zero">debe terminar en 00</string>
     <string name="validation_must_be_unique">debe ser único</string>
     <string name="validation_max_decimals">no puede tener más de %1$d decimales</string>
     <string name="validation_max_length">no puede tener más de %1$d caracteres</string>
     <string name="validation_invalid_characters">contiene caracteres no válidos</string>
     <string name="validation_end_month_after_start">debe ser igual o posterior al mes de inicio</string>
-    <string name="validation_hike_requires_adjustment_time">no puede tener aumentos sin frecuencia de ajuste</string>
     <string name="validation_payment_date_future">La fecha de pago no puede ser futura</string>
     <string name="err_invalid_phone_number">Ingresa un número de teléfono válido</string>
     <string name="err_invalid_phone_country_code">El inquilino necesita un número válido con código de país</string>

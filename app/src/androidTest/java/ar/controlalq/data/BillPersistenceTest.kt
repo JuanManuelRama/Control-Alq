@@ -200,12 +200,12 @@ class BillPersistenceTest {
             } catch (_: IllegalStateException) { }
             assertEquals(BigDecimal("0.50"), db.contractDao().observeById(id).first()!!.adjustments.single { it.time == january }.amount)
             db.contractDao().updateAdjustmentAmount(id, july, BigDecimal("0.10"))
-            assertEquals(0, BigDecimal("1650").compareTo(repo.open(id, july).rent))
+            assertEquals(0, BigDecimal("1700").compareTo(repo.open(id, july).rent))
             val reopenedPaid = repo.open(id, paid.month)
             // Contract adjustments stay live; the paid bill's own values remain frozen.
             assertEquals(paid.copy(contract = reopenedPaid.contract), reopenedPaid)
             assertNull(db.billDao().find(id, july)!!.bill.rent)
-            assertEquals(0, BigDecimal("1650").compareTo(repo.open(id, july).rent))
+            assertEquals(0, BigDecimal("1700").compareTo(repo.open(id, july).rent))
         } finally { db.close() }
     }
 

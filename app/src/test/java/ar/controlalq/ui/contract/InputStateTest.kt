@@ -58,7 +58,7 @@ class InputStateTest {
         val defaults = ContractInputs()
         assertEquals(defaults, Json.decodeFromString<ContractInputs>(Json.encodeToString(defaults)))
         val inputs = defaults.copy(
-            tenantName = "Tenant", tenantPhone = "123", rent = "55.", fixedHike = "10",
+            tenantName = "Tenant", tenantPhone = "123", rent = "55.",
             adjustmentTime = "6", startMonth = YearMonth.of(2026, 9), endMonth = YearMonth.of(2027, 9),
             selectedProperty = Property(Address("Street", "12", "A"), Owner("Owner", 1), 2),
             selectedServices = listOf(Service("Water", 3))

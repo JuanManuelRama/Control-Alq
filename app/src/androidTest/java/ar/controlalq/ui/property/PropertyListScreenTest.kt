@@ -22,6 +22,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import ar.controlalq.R
 import ar.controlalq.data.AppDatabase
+import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.data.repository.ContractRepository
 import ar.controlalq.data.repository.OwnerRepository
 import ar.controlalq.data.repository.PropertyRepository
@@ -56,7 +57,7 @@ class PropertyListScreenTest {
     private fun show(): StateRestorationTester {
         model = PropertyListViewModel(properties, OwnerRepository(db.ownerDao()))
         return StateRestorationTester(rule).also { restoration ->
-            restoration.setContent { MaterialTheme { PropertyListScreen(model, {}, {}) } }
+            restoration.setContent { MaterialTheme { PropertyListScreen(model, {}, ThemeMode.SYSTEM, {}) } }
             rule.waitUntil(5_000) { model.state.value is PropertyListState.Ready }
             rule.waitForIdle()
         }

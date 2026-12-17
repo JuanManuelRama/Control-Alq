@@ -1,15 +1,12 @@
-package ar.controlalq.ui.contract.bill
+﻿package ar.controlalq.ui.contract.bill
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ar.controlalq.data.repository.BillStore
-import ar.controlalq.data.repository.SettingsRepository
-import ar.controlalq.message.MessageSender
 import ar.controlalq.model.Bill
 import ar.controlalq.ui.SaveStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -32,10 +29,7 @@ class BillViewModel(
     private val contractId: Long,
     private val store: BillStore,
     initialMonth: YearMonth = YearMonth.now(),
-    settingsRepository: SettingsRepository? = null,
 ) : ViewModel() {
-    val messageSender: StateFlow<MessageSender> = settingsRepository?.messageSender
-        ?: MutableStateFlow(MessageSender.WhatsApp).asStateFlow()
 
     private val _uiState = MutableStateFlow(BillUiState(initialMonth))
     val uiState = _uiState.asStateFlow()

@@ -36,10 +36,9 @@ import ar.controlalq.ui.components.form.Form
 import ar.controlalq.ui.components.form.PhoneItem
 import ar.controlalq.ui.components.form.Validate
 import ar.controlalq.ui.components.form.check
-import ar.controlalq.ui.components.form.isBigDecimal
 import ar.controlalq.ui.components.form.isLong
+import ar.controlalq.ui.components.form.isMultipleOf
 import ar.controlalq.ui.components.form.isPositive
-import ar.controlalq.ui.components.form.limitDecimals
 import ar.controlalq.ui.components.form.maxLen
 import ar.controlalq.ui.components.form.noInvalidChars
 import ar.controlalq.ui.components.form.phoneNumberDigits
@@ -53,9 +52,6 @@ import ar.controlalq.ui.service.ServiceInputs
 import ar.controlalq.ui.util.getCurrencySymbol
 import ar.controlalq.ui.util.rememberNumberVisualTransformation
 import ar.controlalq.ui.util.toInputBigDecimal
-import ar.controlalq.ui.util.toInputBigDecimalOrNull
-import java.math.BigDecimal
-import java.math.RoundingMode
 
 @Composable
 fun ContractCreator(
@@ -103,8 +99,7 @@ fun ContractCreator(
                 adjustments = Contract.generateAdjustments(
                     startingMonth,
                     finishingMonth,
-                    inputs.adjustmentTime.toLongOrNull(),
-                    inputs.fixedHike.toInputBigDecimalOrNull()?.divide(BigDecimal("100"), 4, RoundingMode.HALF_UP)
+                    inputs.adjustmentTime.toLongOrNull()
                 ),
                 services = inputs.selectedServices
             )
@@ -185,8 +180,8 @@ fun ContractCreator(
         Item(
             field = stringResource(R.string.label_rent),
             value = inputs.rent,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            validate = { Validate(it).isBigDecimal().isPositive().limitDecimals(2) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            validate = { Validate(it).isLong().isPositive().isMultipleOf(100L, R.string.validation_last_two_digits_zero) },
             prefix = { Text(getCurrencySymbol()) },
             onValueChange = { onInputsChanged(inputs.copy(rent = it)) },
             visualTransformation = rememberNumberVisualTransformation()
@@ -248,31 +243,14 @@ fun ContractCreator(
 
         Content {
             Text(stringResource(R.string.header_adjustments), style = MaterialTheme.typography.titleMedium)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Item(
-                    field = stringResource(R.string.label_adjustment_time),
-                    value = inputs.adjustmentTime,
-                    mandatory = false,
-                    keyboardOptions = KeyboardOptions(keyboardType =  KeyboardType.Number),
-                    validate = { Validate(it).isLong().isPositive() },
-                    onValueChange = { onInputsChanged(inputs.copy(adjustmentTime = it)) },
-                    modifier = Modifier.weight(1f)
-                )
-                Item(
-                    field = stringResource(R.string.label_fixed_hike),
-                    value = inputs.fixedHike,
-                    visualTransformation = rememberNumberVisualTransformation(),
-                    mandatory = false,
-                    keyboardOptions = KeyboardOptions(keyboardType =  KeyboardType.Decimal),
-                    validate = { Validate(it).isBigDecimal().limitDecimals(4)
-                        .check(R.string.validation_hike_requires_adjustment_time) { inputs.adjustmentTime.isNotBlank() } },
-                    onValueChange = { onInputsChanged(inputs.copy(fixedHike = it)) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            Item(
+                field = stringResource(R.string.label_adjustment_time),
+                value = inputs.adjustmentTime,
+                mandatory = false,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                validate = { Validate(it).isLong().isPositive() },
+                onValueChange = { onInputsChanged(inputs.copy(adjustmentTime = it)) }
+            )
         }
     }
 }
