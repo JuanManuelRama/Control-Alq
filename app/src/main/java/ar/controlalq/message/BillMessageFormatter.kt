@@ -21,7 +21,7 @@ object BillMessageFormatter {
         appendLine()
         appendLine(context.getString(R.string.msg_rent_item, bill.rent.toMoneyWithCurrency(locale, numberLocale)))
         bill.items.forEach {
-            appendLine("${it.description}: ${it.amount!!.toMoneyWithCurrency(locale, numberLocale)}")
+            appendLine("- ${it.description}: ${it.amount!!.toMoneyWithCurrency(locale, numberLocale)}")
         }
         appendLine(context.getString(R.string.msg_total_item, bill.total.toMoneyWithCurrency(locale, numberLocale)))
     }
