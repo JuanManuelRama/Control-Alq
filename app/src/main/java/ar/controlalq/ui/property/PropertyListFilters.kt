@@ -3,7 +3,6 @@ package ar.controlalq.ui.property
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
@@ -11,7 +10,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
 import ar.controlalq.model.Owner
+import ar.controlalq.ui.components.filter.FilterScrollRow
 import ar.controlalq.ui.components.filter.ListSearchField
 import ar.controlalq.ui.components.filter.OwnerFilterChip
 import kotlinx.serialization.Serializable
@@ -50,9 +49,16 @@ internal fun PropertyListFilters(
     owners: List<Owner>,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         ListSearchField(state.query, { onChanged(state.copy(query = it)) }, stringResource(R.string.search_properties))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterScrollRow(
+            onClearFilters = if (state.hasActiveFilters) {
+                { onChanged(PropertyListFilterState()) }
+            } else null,
+        ) {
             PropertyBooleanFilter(
                 value = state.isActive,
                 allLabel = stringResource(R.string.filter_property_status),
@@ -68,11 +74,6 @@ internal fun PropertyListFilters(
                 onSelected = { onChanged(state.copy(hasActiveContracts = it)) },
             )
             OwnerFilterChip(state.ownerId, owners) { onChanged(state.copy(ownerId = it)) }
-            if (state.hasActiveFilters) {
-                TextButton(onClick = { onChanged(PropertyListFilterState()) }) {
-                    Text(stringResource(R.string.action_clear_all))
-                }
-            }
         }
     }
 }

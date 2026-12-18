@@ -2,7 +2,6 @@ package ar.controlalq.ui.contract.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -19,7 +18,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
 import ar.controlalq.model.Owner
+import ar.controlalq.ui.components.filter.FilterScrollRow
 import ar.controlalq.ui.components.filter.ListSearchField
 import ar.controlalq.ui.components.filter.OwnerFilterChip
 import ar.controlalq.ui.util.DateFormatter
@@ -81,19 +80,17 @@ internal fun ContractListFilters(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ListSearchField(
             query = state.query,
             onQueryChanged = { state.query = it },
             placeholder = stringResource(R.string.action_search_placeholder_contracts),
         )
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        FilterScrollRow(
+            onClearFilters = if (state.hasActiveFilters) state::clear else null,
         ) {
-            if (showStatusFilters) {
+        if (showStatusFilters) {
                 FilterChip(
                     selected = state.billIncomplete,
                     onClick = {
@@ -183,8 +180,8 @@ internal fun ContractListFilters(
                 )
             }
 
-            if (showDateFilters) {
-                val toFormat = stringResource(R.string.filter_to)
+        if (showDateFilters) {
+            val toFormat = stringResource(R.string.filter_to)
                 FilterChip(
                     selected = state.finishingMonth != null,
                     onClick = { showFinishPicker = true },
@@ -218,20 +215,6 @@ internal fun ContractListFilters(
             }
 
             OwnerFilterChip(state.ownerId, owners, onOwnerSelected = { state.ownerId = it })
-
-            if (state.hasActiveFilters) {
-                TextButton(
-                    onClick = state::clear,
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(stringResource(R.string.action_clear_all), style = MaterialTheme.typography.labelMedium)
-                }
-            }
         }
     }
 }
