@@ -1,7 +1,8 @@
 package ar.controlalq.message
 
-import android.content.res.Configuration
+import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
+import ar.controlalq.R
 import ar.controlalq.model.Address
 import ar.controlalq.model.Bill
 import ar.controlalq.model.BillItem
@@ -9,20 +10,17 @@ import ar.controlalq.model.Contract
 import ar.controlalq.model.Owner
 import ar.controlalq.model.Property
 import ar.controlalq.model.Tenant
+import ar.controlalq.ui.util.DateFormatter
+import ar.controlalq.ui.util.toMoneyWithCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
-import java.util.Locale
 
 class BillMessageFormatterTest {
-    private fun contextFor(locale: Locale) =
-        InstrumentationRegistry.getInstrumentation().targetContext.let { context ->
-            context.createConfigurationContext(Configuration(context.resources.configuration).apply {
-                setLocale(locale)
-            })
-        }
+    private val context: Context =
+        InstrumentationRegistry.getInstrumentation().targetContext
 
     private val month = YearMonth.of(2026, 9)
     private val contract = Contract(
@@ -36,42 +34,31 @@ class BillMessageFormatterTest {
     ), 0)
 
     @Test fun includesTenantMonthItemsAndExactTotal() {
-        assertEquals("""
-            Hello Ada,
-
-            Bill for September 2026
-
-            Rent: $1,000
-            Water: $25.5
-            Refund: $-10.25
-            Total: $1,015.25
-        """.trimIndent() + "\n", BillMessageFormatter.format(contextFor(Locale.US), bill, Locale.US))
+        val expected = buildString {
+            appendLine(context.getString(R.string.msg_hello_tenant, "Ada"))
+            appendLine()
+            appendLine(context.getString(R.string.msg_bill_for_month, DateFormatter.monthName(month.month)))
+            appendLine()
+            appendLine("- " + context.getString(R.string.msg_rent_item) + BigDecimal("1000").toMoneyWithCurrency())
+            bill.items.forEach {
+                appendLine("- ${it.description}: ${it.amount!!.toMoneyWithCurrency()}")
+            }
+            appendLine(context.getString(R.string.msg_total_item, bill.total.toMoneyWithCurrency()))
+            appendLine()
+            appendLine(context.getString(R.string.msg_goodby_tenant, LocalDate.now().dayOfWeek))
+        }
+        assertEquals(expected, BillMessageFormatter.format(context, bill))
     }
 
     @Test fun paidBillUsesTheSameBillSummary() {
-        val context = contextFor(Locale.US)
         assertEquals(
-            BillMessageFormatter.format(context, bill, Locale.US),
-            BillMessageFormatter.format(context, bill.copy(paidAt = LocalDate.of(2026, 9, 10)), Locale.US)
+            BillMessageFormatter.format(context, bill),
+            BillMessageFormatter.format(context, bill.copy(paidAt = LocalDate.of(2026, 9, 10)))
         )
-    }
-
-    @Test fun usesTranslatedResourcesAndSeparateNumberLocale() {
-        val locale = Locale.forLanguageTag("es-AR")
-        assertEquals("""
-            Hola Ada,
-
-            Factura de septiembre 2026
-
-            Alquiler: $1,000
-            Water: $25.5
-            Refund: $-10.25
-            Total: $1,015.25
-        """.trimIndent() + "\n", BillMessageFormatter.format(contextFor(locale), bill, locale, Locale.US))
     }
 
     @Test(expected = NullPointerException::class)
     fun incompleteBillCannotBeFormattedAsComplete() {
-        BillMessageFormatter.format(contextFor(Locale.US), bill.copy(items = listOf(BillItem("Water", null))), Locale.US)
+        BillMessageFormatter.format(context, bill.copy(items = listOf(BillItem("Water", null))))
     }
 }

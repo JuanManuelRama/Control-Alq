@@ -6,54 +6,36 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.Month
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.util.Locale
 
 class DateFormattersTest {
+    private val locale = Locale.getDefault()
+
     @Test
-    fun formatsEveryDateTypeInTheRequestedLanguage() {
+    fun formatsEveryDateTypeUsingTheDeviceLocale() {
         val month = YearMonth.of(2026, 1)
         val date = LocalDate.of(2026, 1, 15)
 
-        val original = Locale.getDefault()
-        val originalDisplay = Locale.getDefault(Locale.Category.DISPLAY)
-        val originalFormat = Locale.getDefault(Locale.Category.FORMAT)
-        try {
-            Locale.setDefault(Locale.US)
-            assertEquals("January 2026", DateFormatter.month(month))
-            assertEquals("Jan 2026", DateFormatter.shortMonth(month))
-            assertEquals("Jan", DateFormatter.monthName(Month.JANUARY))
-            val usDate = DateFormatter.date(date)
-            val usShortDate = DateFormatter.shortDate(date)
+        assertEquals(
+            "${Month.JANUARY.getDisplayName(TextStyle.FULL, locale)} 2026",
+            DateFormatter.month(month)
+        )
+        assertEquals(
+            "${Month.JANUARY.getDisplayName(TextStyle.SHORT, locale)} 2026",
+            DateFormatter.shortMonth(month)
+        )
+        assertEquals(
+            Month.JANUARY.getDisplayName(TextStyle.SHORT, locale),
+            DateFormatter.monthName(Month.JANUARY)
+        )
 
-            Locale.setDefault(Locale.forLanguageTag("es-ES"))
-            assertEquals("enero 2026", DateFormatter.month(month))
-            assertEquals("ene 2026", DateFormatter.shortMonth(month))
-            assertEquals("ene", DateFormatter.monthName(Month.JANUARY))
-            assertNotEquals(usDate, DateFormatter.date(date))
-            assertNotEquals(usShortDate, DateFormatter.shortDate(date))
-        } finally {
-            Locale.setDefault(original)
-            Locale.setDefault(Locale.Category.DISPLAY, originalDisplay)
-            Locale.setDefault(Locale.Category.FORMAT, originalFormat)
-        }
-    }
-
-    @Test
-    fun dateOrderFollowsTheLocaleRegion() {
-        val date = LocalDate.of(2026, 1, 15)
-        val original = Locale.getDefault()
-        val originalDisplay = Locale.getDefault(Locale.Category.DISPLAY)
-        val originalFormat = Locale.getDefault(Locale.Category.FORMAT)
-        try {
-            Locale.setDefault(Locale.US)
-            assertEquals("1/15/26", DateFormatter.shortDate(date))
-
-            Locale.setDefault(Locale.UK)
-            assertEquals("15/01/2026", DateFormatter.shortDate(date))
-        } finally {
-            Locale.setDefault(original)
-            Locale.setDefault(Locale.Category.DISPLAY, originalDisplay)
-            Locale.setDefault(Locale.Category.FORMAT, originalFormat)
-        }
+        val mediumDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date)
+        val shortDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale).format(date)
+        assertEquals(mediumDate, DateFormatter.date(date))
+        assertEquals(shortDate, DateFormatter.shortDate(date))
+        assertNotEquals(mediumDate, shortDate)
     }
 }

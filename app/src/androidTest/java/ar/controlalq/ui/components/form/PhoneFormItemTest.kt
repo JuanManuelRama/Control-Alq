@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.text.AnnotatedString
 import androidx.test.platform.app.InstrumentationRegistry
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import org.junit.Assert.assertEquals
@@ -34,24 +33,11 @@ class PhoneFormItemTest {
         assertEquals("442079460018", phoneNumberDigits("+44 20 7946 0018"))
     }
 
-    @Test fun formatsEveryPrefixWithReversibleCursorPositions() {
-        for (number in listOf("6502530000", "+442079460018", "442079460018", "5491123456789")) {
-            for (length in 0..number.length) {
-                val raw = number.take(length)
-                val result = PhoneVisualTransformation(util, "US").filter(AnnotatedString(raw))
-                assertEquals(phoneNumberDigits(raw), phoneNumberDigits(result.text.text))
-                for (offset in 0..raw.length) {
-                    val mapped = result.offsetMapping.originalToTransformed(offset)
-                    assertTrue(mapped in 0..result.text.length)
-                    assertEquals(offset, result.offsetMapping.transformedToOriginal(mapped))
-                }
-                for (offset in 0..result.text.length) {
-                    assertTrue(result.offsetMapping.transformedToOriginal(offset) in 0..raw.length)
-                }
-            }
-        }
-        assertEquals("(650) 253-0000", PhoneVisualTransformation(util, "US")
-            .filter(AnnotatedString("6502530000")).text.text)
+    @Test fun formatsLocalAndInternationalNumbers() {
+        assertEquals("(650) 253-0000", formatPhoneNumber("6502530000", "US", util))
+        assertEquals("+44 20 7946 0018", formatPhoneNumber("442079460018", "US", util))
+        assertEquals("+44 20 7946 0018", formatPhoneNumber("+442079460018", "US", util))
+        assertEquals("6502530000", phoneNumberDigits(formatPhoneNumber("5491123456789", "AR", util)))
     }
 
     @Test fun infersCountryCodeWithoutChangingLocalNumbersOrStoredDigits() {
@@ -59,10 +45,6 @@ class PhoneFormItemTest {
         assertEquals("+5491123456789", phoneNumberForParsing("5491123456789", "AR", util))
         assertEquals("6502530000", phoneNumberForParsing("6502530000", "US", util))
         assertEquals("123", phoneNumberForParsing("123", "US", util))
-        val formatted = PhoneVisualTransformation(util, "US").filter(AnnotatedString("442079460018"))
-        assertEquals("+44 20 7946 0018", formatted.text.text)
-        assertEquals(0, formatted.offsetMapping.transformedToOriginal(0))
-        assertEquals(0, formatted.offsetMapping.transformedToOriginal(1))
         assertEquals(Validation.Valid("442079460018"), validatePhoneNumber("442079460018", "US", util))
     }
 

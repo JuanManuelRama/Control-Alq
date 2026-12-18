@@ -1,4 +1,4 @@
-package ar.controlalq.ui.contract
+﻿package ar.controlalq.ui.contract
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
+import ar.controlalq.R
 import ar.controlalq.model.Address
 import ar.controlalq.model.Bill
 import ar.controlalq.model.BillItem
@@ -28,6 +30,8 @@ import java.time.YearMonth
 
 class ContractLifecycleUiTest {
     @get:Rule val composeRule = createComposeRule()
+    private fun text(id: Int, vararg args: Any) =
+        InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
     private fun contract(id: Long) = Contract(
         property = Property(Address("Street $id", "1", null), Owner("Owner", 1), id),
         tenant = Tenant("Tenant $id", "123"), rent = BigDecimal("1000"),
@@ -56,13 +60,13 @@ class ContractLifecycleUiTest {
                 )
             }
         }
-        composeRule.onNodeWithText("Tenant: Tenant 1").assertExists()
-        composeRule.onNodeWithText("Tenant: Tenant 2").assertDoesNotExist()
-        composeRule.onNodeWithText("Inactive", useUnmergedTree = false).performClick()
-        composeRule.onNodeWithText("Tenant: Tenant 2").assertExists()
-        composeRule.onNodeWithText("Tenant: Tenant 1").assertDoesNotExist()
-        composeRule.onNodeWithText("Active", useUnmergedTree = false).performClick()
-        composeRule.onNodeWithText("Tenant: Tenant 1").assertExists()
+        composeRule.onNodeWithText(text(R.string.tenant_name_format, "Tenant 1")).assertExists()
+        composeRule.onNodeWithText(text(R.string.tenant_name_format, "Tenant 2")).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.tab_inactive), useUnmergedTree = false).performClick()
+        composeRule.onNodeWithText(text(R.string.tenant_name_format, "Tenant 2")).assertExists()
+        composeRule.onNodeWithText(text(R.string.tenant_name_format, "Tenant 1")).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.tab_active), useUnmergedTree = false).performClick()
+        composeRule.onNodeWithText(text(R.string.tenant_name_format, "Tenant 1")).assertExists()
     }
 
     @Test fun inactiveUnpaidBillsHaveNoEditingOrPaymentActions() {
@@ -83,12 +87,13 @@ class ContractLifecycleUiTest {
                 )
             }
         }
-        composeRule.onNodeWithText("Unpaid").assertExists()
-        composeRule.onNodeWithText("Save bill").assertDoesNotExist()
-        composeRule.onNodeWithText("Mark as paid").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Add bill item").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Remove extra item").assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.bill_status_unpaid)).assertExists()
+        composeRule.onNodeWithText(text(R.string.action_save_bill)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.action_mark_as_paid)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_add_bill_item)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_remove_extra_item)).assertDoesNotExist()
         composeRule.onNodeWithText("Refund").assertExists()
         composeRule.runOnIdle { assertEquals(0, writes) }
     }
 }
+
