@@ -92,11 +92,11 @@
     <string name="action_create_contract">Crear Contrato</string>
     <string name="action_pick_contact">Elegir contacto</string>
     <string name="label_services">Servicios</string>
-    <string name="header_months">Meses</string>
-    <string name="label_starting_month">Mes de inicio</string>
-    <string name="label_finishing_month">Mes de finalización</string>
-    <string name="header_adjustments">Ajustes</string>
-    <string name="label_adjustment_time">Frecuencia de ajuste</string>
+    <string name="header_months">Duración</string>
+    <string name="label_starting_month">Inicio</string>
+    <string name="label_finishing_month">Fin</string>
+    <string name="header_adjustments">Frecuencia del Ajuste</string>
+    <string name="label_adjustment_time">Meses</string>
 
     <!-- Contract Details Screen -->
     <string name="title_contract_details">Detalles del Contrato</string>

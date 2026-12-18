@@ -142,7 +142,10 @@ fun ContractCreator(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.label_tenant), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.label_tenant),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     TextButton(onClick = { contactPickerLauncher.launch(Unit) }) {
                         Icon(
                             imageVector = Icons.Default.Person,
@@ -153,30 +156,25 @@ fun ContractCreator(
                         Text(pickContactText)
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Item(
-                        field = stringResource(R.string.label_full_name),
-                        value = inputs.tenantName,
-                        modifier = Modifier.weight(1f).semantics { ContentType.PersonFullName },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            capitalization = KeyboardCapitalization.Words
-                        ),
-                        onValueChange = { onInputsChanged(inputs.copy(tenantName = it)) },
-                        validate = { Validate(it).noInvalidChars().maxLen(100) }
-                    )
-                    PhoneItem(
-                        field = stringResource(R.string.label_phone),
-                        value = inputs.tenantPhone,
-                        modifier = Modifier.weight(1f).semantics { ContentType.PhoneNumber },
-                        onValueChange = { onInputsChanged(inputs.copy(tenantPhone = it)) }
-                    )
-                }
             }
         }
+        Item(
+            field = stringResource(R.string.label_full_name),
+            value = inputs.tenantName,
+            modifier = Modifier.fillMaxWidth().semantics { ContentType.PersonFullName },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                capitalization = KeyboardCapitalization.Words
+            ),
+            onValueChange = { onInputsChanged(inputs.copy(tenantName = it)) },
+            validate = { Validate(it).noInvalidChars().maxLen(100) }
+        )
+        PhoneItem(
+            field = stringResource(R.string.label_phone),
+            value = inputs.tenantPhone,
+            modifier = Modifier.fillMaxWidth().semantics { ContentType.PhoneNumber },
+            onValueChange = { onInputsChanged(inputs.copy(tenantPhone = it)) }
+        )
         Item(
             field = stringResource(R.string.label_rent),
             value = inputs.rent,
