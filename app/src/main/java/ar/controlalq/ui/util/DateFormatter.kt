@@ -20,6 +20,6 @@ object DateFormatter {
     fun shortMonth(value: YearMonth): String = value.format(shortMonthFormat)
     fun date(value: LocalDate): String = value.format(dateFormat)
     fun shortDate(value: LocalDate): String = value.format(shortDateFormat)
-    fun monthName(value: Month): String = value.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+    fun monthName(value: Month): String = value.getDisplayName(TextStyle.FULL, Locale.getDefault())
     fun day(value: LocalDate): String = value.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
 }
