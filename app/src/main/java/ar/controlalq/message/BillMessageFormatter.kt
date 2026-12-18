@@ -19,6 +19,7 @@ object BillMessageFormatter {
         appendLine()
         appendLine("- "
                 + context.getString(R.string.msg_rent_item)
+                + ": "
                 + bill.rent.toMoneyWithCurrency()
         )
         bill.items.forEach {
