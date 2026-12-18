@@ -21,4 +21,5 @@ object DateFormatter {
     fun date(value: LocalDate): String = value.format(dateFormat)
     fun shortDate(value: LocalDate): String = value.format(shortDateFormat)
     fun monthName(value: Month): String = value.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+    fun day(value: LocalDate): String = value.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
 }

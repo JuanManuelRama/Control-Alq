@@ -26,7 +26,7 @@ object BillMessageFormatter {
         }
         appendLine(context.getString(R.string.msg_total_item, bill.total.toMoneyWithCurrency()))
         appendLine()
-        appendLine(context.getString(R.string.msg_goodby_tenant, LocalDate.now().dayOfWeek))
+        appendLine(context.getString(R.string.msg_goodby_tenant, DateFormatter.day(LocalDate.now())))
 
     }
 }
