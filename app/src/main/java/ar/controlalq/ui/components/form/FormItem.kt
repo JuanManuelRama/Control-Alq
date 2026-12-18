@@ -17,10 +17,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import ar.controlalq.R
 import ar.controlalq.ui.components.picker.EntityPicker
@@ -59,15 +62,21 @@ private fun TextFormItemContent(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val state = rememberTextFieldState(item.value)
+    val currentValue by rememberUpdatedState(item.value)
+    val currentOnValueChange by rememberUpdatedState(item.onValueChange)
 
-    LaunchedEffect(item.value) {
-        if (state.text.toString() != item.value) {
-            state.edit { replace(0, length, item.value) }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { newValue ->
+            if (newValue != currentValue) currentOnValueChange(newValue)
         }
     }
-    LaunchedEffect(state.text.toString()) {
-        val newValue = state.text.toString()
-        if (newValue != item.value) item.onValueChange(newValue)
+    LaunchedEffect(item.value) {
+        if (state.text.toString() != item.value) {
+            state.edit {
+                replace(0, length, item.value)
+                selection = TextRange(item.value.length)
+            }
+        }
     }
 
     OutlinedTextField(

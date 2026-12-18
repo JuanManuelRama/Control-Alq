@@ -117,7 +117,23 @@ internal class PhoneOutputTransformation(
             formatted = formatter.inputDigit(it)
         }
 
-        // Replace displayed contents, not the underlying TextFieldState.
-        replace(0, length, formatted)
+        // Rebuild display text in place so cursor mapping stays stable.
+        if (formatted == raw) return
+        var commonPrefix = 0
+        val minLength = minOf(raw.length, formatted.length)
+        while (commonPrefix < minLength && raw[commonPrefix] == formatted[commonPrefix]) commonPrefix++
+
+        var commonSuffix = 0
+        val rawRemaining = raw.length - commonPrefix
+        val formattedRemaining = formatted.length - commonPrefix
+        while (commonSuffix < rawRemaining && commonSuffix < formattedRemaining &&
+            raw[raw.length - 1 - commonSuffix] == formatted[formatted.length - 1 - commonSuffix]
+        ) {
+            commonSuffix++
+        }
+
+        val rawEnd = raw.length - commonSuffix
+        val formattedMiddle = formatted.substring(commonPrefix, formatted.length - commonSuffix)
+        replace(commonPrefix, rawEnd, formattedMiddle)
     }
 }

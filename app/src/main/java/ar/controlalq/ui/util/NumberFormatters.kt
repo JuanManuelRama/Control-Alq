@@ -100,8 +100,33 @@ class NumberOutputTransformation(
 
     override fun TextFieldBuffer.transformOutput() {
         val raw = asCharSequence().toString()
-        val formatted = formatNumberInput(raw, locale)
-        if (formatted != raw) replace(0, length, formatted)
+        if (raw.isEmpty()) return
+
+        val symbols = DecimalFormatSymbols.getInstance(locale)
+        val groupingSep = symbols.groupingSeparator
+        val decimalSep = symbols.decimalSeparator
+
+        // Preserve invalid input as-is
+        val decimalCount = raw.count { it == '.' || it == ',' }
+        val hasInvalidChars = raw.any { !it.isDigit() && it != '.' && it != ',' && it != '-' }
+        val invalidMinus = raw.count { it == '-' } > 1 || raw.indexOf('-') > 0
+        if (hasInvalidChars || decimalCount > 1 || invalidMinus) return
+
+        val isNegative = raw.startsWith("-")
+        val intStart = if (isNegative) 1 else 0
+
+        val decimalIndex = raw.indexOfFirst { it == '.' || it == ',' }
+        val intEnd = if (decimalIndex == -1) raw.length else decimalIndex
+
+        // Normalize the decimal separator (edit in place to preserve cursor mapping).
+        if (decimalIndex != -1 && raw[decimalIndex] != decimalSep) {
+            replace(decimalIndex, decimalIndex + 1, decimalSep.toString())
+        }
+
+        // Insert grouping separators from right to left.
+        for (index in intEnd - 3 downTo intStart + 1 step 3) {
+            insert(index, groupingSep.toString())
+        }
     }
 }
 
