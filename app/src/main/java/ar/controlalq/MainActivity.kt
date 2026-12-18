@@ -22,6 +22,9 @@ import ar.controlalq.navigation.AppNavigation
 import ar.controlalq.ui.AppViewModelFactory
 import ar.controlalq.ui.contract.ContractViewModel
 import ar.controlalq.ui.theme.AppTheme
+import ar.controlalq.ui.theme.LocalThemeMode
+import ar.controlalq.ui.theme.LocalThemeModeToggle
+import androidx.compose.runtime.CompositionLocalProvider
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -52,18 +55,21 @@ class MainActivity : ComponentActivity() {
                 settingsRepository.setThemeMode(if (current == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK)
             }
 
-            AppTheme(themeMode = themeMode) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    AppNavigation(
-                        contractViewModel = contractViewModel,
-                        viewModelFactory = factory,
-                        themeMode = themeMode,
-                        onThemeModeToggle = onThemeModeToggle,
+            CompositionLocalProvider(
+                LocalThemeMode provides themeMode,
+                LocalThemeModeToggle provides onThemeModeToggle,
+            ) {
+                AppTheme(themeMode = themeMode) {
+                    Surface(
                         modifier = Modifier.fillMaxSize(),
-                    )
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        AppNavigation(
+                            contractViewModel = contractViewModel,
+                            viewModelFactory = factory,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }

@@ -54,6 +54,8 @@ import ar.controlalq.navigation.RootNavigationBar
 import ar.controlalq.navigation.RootTab
 import ar.controlalq.ui.SaveStatus
 import ar.controlalq.ui.components.form.DiscardChangesDialog
+import ar.controlalq.ui.theme.LocalThemeMode
+import ar.controlalq.ui.theme.LocalThemeModeToggle
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -63,8 +65,6 @@ private data class PropertySelection(val property: Property? = null)
 fun PropertyListScreen(
     viewModel: PropertyListViewModel,
     onTabSelected: (RootTab) -> Unit,
-    themeMode: ThemeMode,
-    onThemeModeToggle: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status by viewModel.saveStatus.collectAsStateWithLifecycle()
@@ -119,9 +119,9 @@ fun PropertyListScreen(
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.title_properties)) }, actions = {
-                IconButton(onClick = onThemeModeToggle, enabled = !busy) {
+                IconButton(onClick = LocalThemeModeToggle.current, enabled = !busy) {
                     Icon(
-                        imageVector = if (themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                        imageVector = if (LocalThemeMode.current == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
                         contentDescription = stringResource(R.string.label_theme)
                     )
                 }

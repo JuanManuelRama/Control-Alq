@@ -14,7 +14,6 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.ui.AppViewModelFactory
 import ar.controlalq.ui.contract.ContractViewModel
 import ar.controlalq.ui.contract.bill.BillScreen
@@ -28,8 +27,6 @@ import ar.controlalq.ui.property.PropertyListScreen
 fun AppNavigation(
     contractViewModel: ContractViewModel,
     viewModelFactory: AppViewModelFactory,
-    themeMode: ThemeMode,
-    onThemeModeToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(ContractList(isInactive = false))
@@ -56,8 +53,6 @@ fun AppNavigation(
                         state = listState,
                         onContractClick = { backStack.pushFrom(key, ContractDetail(it.id, route.isInactive)) },
                         addContractClick = { backStack.pushFrom(key, AddPropiedad) },
-                        themeMode = themeMode,
-                        onThemeModeToggle = onThemeModeToggle,
                         onPropertiesClick = {
                             val index = backStack.indexOf(route)
                             if (index >= 0) backStack[index] = PropertyList
@@ -73,8 +68,6 @@ fun AppNavigation(
                 is PropertyList -> NavEntry(route) {
                     PropertyListScreen(
                         viewModel = viewModel(factory = viewModelFactory),
-                        themeMode = themeMode,
-                        onThemeModeToggle = onThemeModeToggle,
                         onTabSelected = { tab ->
                             val index = backStack.indexOf(route)
                             if (index >= 0 && tab != RootTab.Properties) {

@@ -33,14 +33,14 @@ import ar.controlalq.data.settings.ThemeMode
 import ar.controlalq.model.Contract
 import ar.controlalq.navigation.RootNavigationBar
 import ar.controlalq.navigation.RootTab
+import ar.controlalq.ui.theme.LocalThemeMode
+import ar.controlalq.ui.theme.LocalThemeModeToggle
 
 @Composable
 fun ContractListScreen(
     state: ContractListUiState,
     onContractClick: (Contract) -> Unit,
     addContractClick: () -> Unit,
-    themeMode: ThemeMode,
-    onThemeModeToggle: () -> Unit,
     modifier: Modifier = Modifier,
     onTabSelected: (Boolean) -> Unit,
     onPropertiesClick: () -> Unit = {},
@@ -65,9 +65,9 @@ fun ContractListScreen(
             TopAppBar(
                 title = { Text(if (isInactive) stringResource(R.string.title_inactive_contracts) else stringResource(R.string.title_active_contracts)) },
                 actions = {
-                    IconButton(onClick = onThemeModeToggle) {
+                    IconButton(onClick = LocalThemeModeToggle.current) {
                         Icon(
-                            imageVector = if (themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            imageVector = if (LocalThemeMode.current == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
                             contentDescription = stringResource(R.string.label_theme)
                         )
                     }
