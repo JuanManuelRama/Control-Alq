@@ -40,7 +40,7 @@ import ar.controlalq.R
 import ar.controlalq.model.Owner
 import ar.controlalq.ui.components.filter.ListSearchField
 import ar.controlalq.ui.components.filter.OwnerFilterChip
-import ar.controlalq.ui.util.rememberDateFormatters
+import ar.controlalq.ui.util.DateFormatter
 import java.time.Month
 import java.time.YearMonth
 
@@ -52,8 +52,6 @@ internal fun ContractListFilters(
     showDateFilters: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val dates = rememberDateFormatters()
-
     var showStartPicker by remember { mutableStateOf(false) }
     var showFinishPicker by remember { mutableStateOf(false) }
 
@@ -158,7 +156,7 @@ internal fun ContractListFilters(
                     onClick = { showStartPicker = true },
                     label = {
                         Text(
-                            state.startingMonth?.let { stringResource(R.string.filter_from_format, dates.shortMonth(it)) } ?: fromFormat
+                            state.startingMonth?.let { stringResource(R.string.filter_from_format, DateFormatter.shortMonth(it)) } ?: fromFormat
                         )
                     },
                     leadingIcon = {
@@ -192,7 +190,7 @@ internal fun ContractListFilters(
                     onClick = { showFinishPicker = true },
                     label = {
                         Text(
-                            state.finishingMonth?.let { stringResource(R.string.filter_to_format, dates.shortMonth(it)) } ?: toFormat
+                            state.finishingMonth?.let { stringResource(R.string.filter_to_format, DateFormatter.shortMonth(it)) } ?: toFormat
                         )
                     },
                     leadingIcon = {
@@ -245,7 +243,6 @@ private fun MonthPickerDialog(
     onMonthSelected: (YearMonth?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val dates = rememberDateFormatters()
     var yearText by remember { mutableStateOf((initialMonth ?: YearMonth.now()).year.toString()) }
     val year = yearText.toIntOrNull()?.takeIf { it in 1..9999 }
 
@@ -291,7 +288,7 @@ private fun MonthPickerDialog(
                                     .weight(1f)
                                     .semantics { selected = initialMonth?.year == year && initialMonth?.month == month }
                             ) {
-                                Text(dates.monthName(month))
+                                Text(DateFormatter.monthName(month))
                             }
                         }
                     }

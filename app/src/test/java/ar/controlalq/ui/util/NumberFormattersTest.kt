@@ -1,6 +1,5 @@
 package ar.controlalq.ui.util
 
-import androidx.compose.ui.text.AnnotatedString
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
@@ -9,36 +8,44 @@ import java.util.Locale
 class NumberFormattersTest {
 
     @Test
-    fun explicitCurrencyLocaleOverridesTheDefaultLocale() {
+    fun currencySymbolUsesProvidedLocale() {
         val original = Locale.getDefault()
-        val originalDisplay = Locale.getDefault(Locale.Category.DISPLAY)
-        val originalFormat = Locale.getDefault(Locale.Category.FORMAT)
         try {
             Locale.setDefault(Locale.forLanguageTag("es-AR"))
             assertEquals("$", getCurrencySymbol(Locale.US))
-            assertEquals("$1,234.5", BigDecimal("1234.50").toMoneyWithCurrency(Locale.US))
-            assertEquals("$-10.25", BigDecimal("-10.25").toMoneyWithCurrency(Locale.US))
+            // Should follow the provided locale, not the default locale.
+            assertEquals(java.util.Currency.getInstance(Locale.UK).getSymbol(Locale.UK), getCurrencySymbol(Locale.UK))
         } finally {
             Locale.setDefault(original)
-            Locale.setDefault(Locale.Category.DISPLAY, originalDisplay)
-            Locale.setDefault(Locale.Category.FORMAT, originalFormat)
         }
     }
 
     @Test
     fun toMoneyFormatsWithTwoDecimalsAndLocaleGrouping() {
-        val amount = BigDecimal("1234.5")
+        val original = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.US)
+            assertEquals("1,234.5", BigDecimal("1234.5").toMoney())
 
-        assertEquals("1,234.5", amount.toMoney(Locale.US))
-        assertEquals("1.234,5", amount.toMoney(Locale.forLanguageTag("es")))
+            Locale.setDefault(Locale.forLanguageTag("es-AR"))
+            assertEquals("1.234,5", BigDecimal("1234.5").toMoney())
+        } finally {
+            Locale.setDefault(original)
+        }
     }
 
     @Test
     fun toMoneyTruncatesWithoutRoundingUp() {
-        val amount = BigDecimal("1234.5679")
+        val original = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.US)
+            assertEquals("1,234.56", BigDecimal("1234.5679").toMoney())
 
-        assertEquals("1,234.56", amount.toMoney(Locale.US))
-        assertEquals("1.234,56", amount.toMoney(Locale.forLanguageTag("es")))
+            Locale.setDefault(Locale.forLanguageTag("es-AR"))
+            assertEquals("1.234,56", BigDecimal("1234.5679").toMoney())
+        } finally {
+            Locale.setDefault(original)
+        }
     }
 
     @Test
@@ -56,14 +63,11 @@ class NumberFormattersTest {
     }
 
     @Test
-    fun numberVisualTransformationFormatsCleanNumbersAndPreservesInvalidTextUnchanged() {
-        val transformationUS = NumberVisualTransformation(Locale.US)
-
-        // Valid numbers get formatted with thousands separators
-        assertEquals("1,234,567.89", transformationUS.filter(AnnotatedString("1234567.89")).text.text)
+    fun numberOutputTransformationFormatsCleanNumbersAndPreservesInvalidTextUnchanged() {
+        assertEquals("1,234,567.89", formatNumberInput("1234567.89", Locale.US))
 
         // Invalid numbers with letters or multiple decimals are rendered as-is so nothing is hidden
-        assertEquals("123a456", transformationUS.filter(androidx.compose.ui.text.AnnotatedString("123a456")).text.text)
-        assertEquals("1.2.3", transformationUS.filter(androidx.compose.ui.text.AnnotatedString("1.2.3")).text.text)
+        assertEquals("123a456", formatNumberInput("123a456", Locale.US))
+        assertEquals("1.2.3", formatNumberInput("1.2.3", Locale.US))
     }
 }

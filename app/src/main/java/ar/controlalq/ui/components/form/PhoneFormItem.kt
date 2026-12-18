@@ -2,17 +2,15 @@ package ar.controlalq.ui.components.form
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import ar.controlalq.R
 import io.michaelrocks.libphonenumber.android.NumberParseException
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
@@ -87,7 +85,7 @@ fun FormScope.PhoneItem(
 ) {
     val context = LocalContext.current.applicationContext
     val util = remember(context) { PhoneNumberUtil.createInstance(context) }
-    val transformation = remember(util, region) { PhoneVisualTransformation(util, region) }
+    val transformation = remember(util, region) { PhoneOutputTransformation(util, region) }
     val invalidPhoneError = stringResource(R.string.err_invalid_phone_number)
     Item(
         field = field,
@@ -95,36 +93,31 @@ fun FormScope.PhoneItem(
         mandatory = mandatory,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         validate = { validatePhoneNumber(it, region, util, invalidPhoneError) },
-        visualTransformation = transformation,
+        outputTransformation = transformation,
         modifier = modifier,
         onValueChange = { onValueChange(normalizePhoneInput(it)) }
     )
 }
 
 /** Formatting stays out of the editable value, so deleting separators never traps the cursor. */
-internal class PhoneVisualTransformation(
+internal class PhoneOutputTransformation(
     private val util: PhoneNumberUtil,
     private val region: String
-) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val formatter = util.getAsYouTypeFormatter(region)
-        val number = phoneNumberForParsing(text.text, region, util)
-        val inferredPrefix = number.startsWith('+') && !text.text.startsWith('+')
-        var formatted = ""
-        number.forEach { formatted = formatter.inputDigit(it) }
-        val positions = formatted.indices.filter {
-            formatted[it].isDigit() || formatted[it] == '+' && !inferredPrefix
-        }
-        val mapping = object : OffsetMapping {
-            override fun originalToTransformed(offset: Int): Int = when {
-                offset == 0 -> positions.firstOrNull() ?: 0
-                offset >= text.length -> formatted.length
-                else -> positions[offset - 1] + 1
-            }
+) : OutputTransformation {
 
-            override fun transformedToOriginal(offset: Int): Int =
-                positions.count { it < offset }.coerceAtMost(text.length)
+    override fun TextFieldBuffer.transformOutput() {
+        val raw = asCharSequence().toString()
+        if (raw.isEmpty()) return
+
+        val formatter = util.getAsYouTypeFormatter(region)
+        val number = phoneNumberForParsing(raw, region, util)
+
+        var formatted = ""
+        number.forEach {
+            formatted = formatter.inputDigit(it)
         }
-        return TransformedText(AnnotatedString(formatted), mapping)
+
+        // Replace displayed contents, not the underlying TextFieldState.
+        replace(0, length, formatted)
     }
 }

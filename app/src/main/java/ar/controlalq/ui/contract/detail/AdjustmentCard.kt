@@ -38,9 +38,8 @@ import ar.controlalq.ui.components.form.isBigDecimal
 import ar.controlalq.ui.components.form.isNonNegative
 import ar.controlalq.ui.components.form.limitDecimals
 import ar.controlalq.ui.components.form.maxLen
-import ar.controlalq.ui.util.LocalNumberLocale
-import ar.controlalq.ui.util.rememberDateFormatters
-import ar.controlalq.ui.util.rememberNumberVisualTransformation
+import ar.controlalq.ui.util.DateFormatter
+import ar.controlalq.ui.util.rememberNumberOutputTransformation
 import ar.controlalq.ui.util.toInputBigDecimal
 import ar.controlalq.ui.util.toMoneyWithCurrency
 import ar.controlalq.ui.util.toPercentage
@@ -59,7 +58,6 @@ fun AdjustmentCard(
     onAmountChange: (BigDecimal) -> Unit
 ) {
     val canEdit = editable && !adjustment.frozen
-    val dates = rememberDateFormatters()
     var showEditor by rememberSaveable(adjustment.time.toString()) { mutableStateOf(false) }
     var percentage by rememberSaveable(adjustment.time.toString()) { mutableStateOf("") }
     val saving = saveStatus == SaveStatus.Saving || saveStatus == SaveStatus.Saved
@@ -78,7 +76,7 @@ fun AdjustmentCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = dates.shortMonth(adjustment.time),
+                text = DateFormatter.shortMonth(adjustment.time),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -90,7 +88,7 @@ fun AdjustmentCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = adjustment.amount?.let { "${it.multiply(100.toBigDecimal()).toPercentage(LocalNumberLocale.current)}%" }
+                        text = adjustment.amount?.let { "${it.multiply(100.toBigDecimal()).toPercentage()}%" }
                             ?: "—",
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -116,7 +114,7 @@ fun AdjustmentCard(
                 }
 
                 Text(
-                    text = contract.valueAtMonth(adjustment.time).toMoneyWithCurrency(numberLocale = LocalNumberLocale.current),
+                    text = contract.valueAtMonth(adjustment.time).toMoneyWithCurrency(),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -125,7 +123,7 @@ fun AdjustmentCard(
     }
 
     // Capture the app configuration before the dialog creates its own composition.
-    val numberTransformation = rememberNumberVisualTransformation()
+    val numberTransformation = rememberNumberOutputTransformation()
     if (showEditor && canEdit) {
         Dialog(onDismissRequest = { if (!saving) { showEditor = false; onSaveHandled() } }) {
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -148,7 +146,7 @@ fun AdjustmentCard(
                         Item(
                             field = stringResource(R.string.label_hike),
                             value = percentage,
-                            visualTransformation = numberTransformation,
+                            outputTransformation = numberTransformation,
                             modifiable = !saving,
                             keyboardOptions = KeyboardOptions(keyboardType =  KeyboardType.Decimal),
                             validate = { Validate(it).maxLen(6).isBigDecimal().isNonNegative().limitDecimals(4) },

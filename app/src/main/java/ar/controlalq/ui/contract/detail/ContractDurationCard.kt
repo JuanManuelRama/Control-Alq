@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
 import ar.controlalq.model.Contract
-import ar.controlalq.ui.util.rememberDateFormatters
+import ar.controlalq.ui.util.DateFormatter
 
 
 @Composable
@@ -19,16 +19,15 @@ fun ContractDurationCard(
     contract: Contract,
     modifier: Modifier = Modifier
 ) {
-    val dates = rememberDateFormatters()
     Card(modifier = modifier) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = stringResource(R.string.label_duration), style = MaterialTheme.typography.labelLarge)
             Text(
-                text = stringResource(R.string.duration_from_format, dates.month(contract.startingMonth)),
+                text = stringResource(R.string.duration_from_format, DateFormatter.month(contract.startingMonth)),
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                text = stringResource(R.string.duration_to_format, dates.month(contract.finishingMonth)),
+                text = stringResource(R.string.duration_to_format, DateFormatter.month(contract.finishingMonth)),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

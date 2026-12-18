@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
 import ar.controlalq.model.Contract
-import ar.controlalq.ui.util.LocalNumberLocale
 import ar.controlalq.ui.util.toMoneyWithCurrency
 
 @Composable
@@ -23,11 +22,11 @@ fun ContractRentCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = stringResource(R.string.label_rent), style = MaterialTheme.typography.labelLarge)
             Text(
-                text = stringResource(R.string.rent_current_format, contract.currentValue().toMoneyWithCurrency(numberLocale = LocalNumberLocale.current)),
+                text = stringResource(R.string.rent_current_format, contract.currentValue().toMoneyWithCurrency()),
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = stringResource(R.string.rent_initial_format, contract.rent.toMoneyWithCurrency(numberLocale = LocalNumberLocale.current)),
+                text = stringResource(R.string.rent_initial_format, contract.rent.toMoneyWithCurrency()),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

@@ -2,6 +2,7 @@ package ar.controlalq.ui.components.form
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,7 +20,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.LayoutDirection
 import ar.controlalq.ui.components.picker.PickerInputs
 import java.time.LocalDate
@@ -178,7 +178,7 @@ class FormScope {
         textStyle: TextStyle = LocalTextStyle.current,
         showLabel: Boolean = true,
         modifiable: Boolean = true,
-        visualTransformation: VisualTransformation = VisualTransformation.None,
+        outputTransformation: OutputTransformation? = null,
         onValueChange: (String) -> Unit
     ) {
         Field(
@@ -192,7 +192,7 @@ class FormScope {
                 textStyle = textStyle,
                 showLabel = showLabel,
                 modifiable = modifiable,
-                visualTransformation = visualTransformation,
+                outputTransformation = outputTransformation,
                 onValueChange = onValueChange
             ),
             modifier = modifier

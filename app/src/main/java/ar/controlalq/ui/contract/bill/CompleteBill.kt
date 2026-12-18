@@ -49,10 +49,9 @@ import ar.controlalq.ui.components.form.isBigDecimal
 import ar.controlalq.ui.components.form.limitDecimals
 import ar.controlalq.ui.components.form.maxLen
 import ar.controlalq.ui.components.form.noInvalidChars
-import ar.controlalq.ui.util.LocalNumberLocale
+import ar.controlalq.ui.util.DateFormatter
 import ar.controlalq.ui.util.getCurrencySymbol
-import ar.controlalq.ui.util.rememberDateFormatters
-import ar.controlalq.ui.util.rememberNumberVisualTransformation
+import ar.controlalq.ui.util.rememberNumberOutputTransformation
 import ar.controlalq.ui.util.toInputBigDecimal
 import ar.controlalq.ui.util.toInputBigDecimalOrNull
 import ar.controlalq.ui.util.toMoney
@@ -72,7 +71,6 @@ internal fun BillCompletionForm(
     onSendMessage: ((Bill) -> Unit)? = null,
     isPaying: Boolean,
 ) {
-    val dates = rememberDateFormatters()
     val isFrozen = isInactive || bill.isPaid
     val initialItems = rememberSerializable(bill.id, bill.isPaid, serializer = ListSerializer(BillItemInput.serializer())) {
         bill.items.map { item ->
@@ -135,7 +133,7 @@ internal fun BillCompletionForm(
                 )
             }
             if (bill.isPaid) {
-                val formated = dates.date(bill.paidAt!!)
+                val formated = DateFormatter.date(bill.paidAt!!)
                 Text(
                     text = stringResource(R.string.bill_status_paid_on, formated),
                     style = MaterialTheme.typography.titleMedium,
@@ -167,7 +165,7 @@ internal fun BillCompletionForm(
             BillAmountRow(rentLabel) {
                 Item(
                     field = rentLabel,
-                    value = bill.rent.toMoney(LocalNumberLocale.current),
+                    value = bill.rent.toMoney(),
                     prefix = { Text(getCurrencySymbol()) },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.End),
                     showLabel = false,
@@ -230,7 +228,7 @@ internal fun BillCompletionForm(
                             showLabel = false,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.DecimalSigned),
                             validate = { Validate(it).maxLen(12).isBigDecimal().limitDecimals(2) },
-                            visualTransformation = rememberNumberVisualTransformation(),
+                            outputTransformation = rememberNumberOutputTransformation(),
                             onValueChange = { amount ->
                                 items = items.map {
                                         if (it.key == item.key) it.copy(amount = amount) else it
@@ -265,7 +263,7 @@ internal fun BillCompletionForm(
             BillAmountRow(totalLabel, total = true) {
                 Item(
                     field = totalLabel,
-                    value = total.toMoney(LocalNumberLocale.current),
+                    value = total.toMoney(),
                     modifiable = false,
                     mandatory = false,
                     showLabel = false,
@@ -302,7 +300,6 @@ private fun PaymentConfirmation(
     onConfirm: (LocalDate) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val dates = rememberDateFormatters()
     var paymentDay by rememberSaveable(bill.id) { mutableStateOf<Long?>(LocalDate.now().toEpochDay()) }
     val paymentDate = paymentDay?.let(LocalDate::ofEpochDay)
     val futureDateError = stringResource(R.string.validation_payment_date_future)
@@ -317,15 +314,15 @@ private fun PaymentConfirmation(
                 cancel = Cancel(text = stringResource(R.string.action_cancel), onClick = onDismiss)
             ) {
                 Content {
-                    val monthText = dates.month(bill.month)
-                    Text("$monthText - ${bill.total.toMoney(LocalNumberLocale.current)}")
+                    val monthText = DateFormatter.month(bill.month)
+                    Text("$monthText - ${bill.total.toMoney()}")
                     Text(stringResource(R.string.bill_confirm_payment_message))
                     if (paymentFailed) {
                         Text(stringResource(R.string.err_payment_save_failed), color = MaterialTheme.colorScheme.error)
                     }
                 }
                 if (isSaving) Content {
-                    Text("${stringResource(R.string.label_payment_date)}: ${paymentDate?.let(dates::date).orEmpty()}")
+                    Text("${stringResource(R.string.label_payment_date)}: ${paymentDate?.let(DateFormatter::date).orEmpty()}")
                 } else DateItem(
                     label = stringResource(R.string.label_payment_date),
                     value = paymentDate,

@@ -1,7 +1,8 @@
 package ar.controlalq.ui.components.form
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.LocalTextStyle
@@ -12,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,7 +25,7 @@ import androidx.compose.ui.text.input.ImeAction
 import ar.controlalq.R
 import ar.controlalq.ui.components.picker.EntityPicker
 import ar.controlalq.ui.components.picker.MultiEntityPicker
-import ar.controlalq.ui.util.rememberDateFormatters
+import ar.controlalq.ui.util.DateFormatter
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -56,24 +58,32 @@ private fun TextFormItemContent(
     modifier: Modifier = Modifier
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val state = rememberTextFieldState(item.value)
+
+    LaunchedEffect(item.value) {
+        if (state.text.toString() != item.value) {
+            state.edit { replace(0, length, item.value) }
+        }
+    }
+    LaunchedEffect(state.text.toString()) {
+        val newValue = state.text.toString()
+        if (newValue != item.value) item.onValueChange(newValue)
+    }
 
     OutlinedTextField(
-        value = item.value,
-        onValueChange = item.onValueChange,
-        visualTransformation = item.visualTransformation,
+        state = state,
+        outputTransformation = item.outputTransformation,
         readOnly = !item.modifiable,
-        label = if (item.showLabel) ( { Text(item.displayLabel) } ) else null,
+        label = if (item.showLabel) ({ Text(item.displayLabel) }) else null,
         prefix = item.prefix,
         textStyle = item.textStyle ?: LocalTextStyle.current,
         keyboardOptions = item.keyboardOptions.copy(
             imeAction = if (onNext == null) ImeAction.Done else ImeAction.Next
         ),
-        keyboardActions = KeyboardActions(
-            onNext = { onNext?.invoke() },
-            // Keep keyboard navigation on this field instead of returning to the screen's first control.
-            onDone = { keyboardController?.hide() }
-        ),
-        singleLine = true,
+        onKeyboardAction = {
+            if (onNext == null) keyboardController?.hide() else onNext()
+        },
+        lineLimits = TextFieldLineLimits.SingleLine,
         isError = error.hasMessage,
         supportingText = { Text(error.renderMessage()) },
         modifier = modifier
@@ -134,7 +144,6 @@ private fun <T> MultiPickerFormItemContent(
 
 @Composable
 private fun DateFormItemContent(item: DateFormItemState, error: Error, modifier: Modifier = Modifier) {
-    val dates = rememberDateFormatters()
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = item.value?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
@@ -165,7 +174,7 @@ private fun DateFormItemContent(item: DateFormItemState, error: Error, modifier:
     }
 
     OutlinedTextField(
-        value = item.value?.let(dates::shortDate) ?: "",
+        value = item.value?.let(DateFormatter::shortDate) ?: "",
         onValueChange = { },
         label = { Text(item.displayLabel) },
         isError = error.hasMessage,

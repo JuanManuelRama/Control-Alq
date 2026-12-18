@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,13 +22,9 @@ fun TenantCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current.applicationContext
-    val configuration = LocalConfiguration.current
-    val region = remember(configuration) {
-        configuration.locales[0].country.ifBlank { "ZZ" }
-    }
     val util = remember(context) { PhoneNumberUtil.createInstance(context) }
-    val formattedPhone = remember(tenant.phone, region) {
-        formatPhoneNumber(tenant.phone, region, util)
+    val formattedPhone = remember(tenant.phone) {
+        formatPhoneNumber(tenant.phone, "AR", util)
     }
 
     Card(modifier = modifier) {

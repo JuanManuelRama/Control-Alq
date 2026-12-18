@@ -54,6 +54,7 @@ ksp {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.libphonenumber)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.androidx.material3)

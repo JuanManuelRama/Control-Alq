@@ -172,7 +172,7 @@
     <!-- Message Formatting -->
     <string name="msg_hello_tenant">Hola %1$s,</string>
     <string name="msg_bill_for_month">Importes de %1$s</string>
-    <string name="msg_rent_item">Alquiler: %1$s</string>
+    <string name="msg_rent_item">Alquiler</string>
     <string name="msg_total_item">Total: %1$s</string>
 
     <!-- Validations and Errors -->
@@ -223,4 +223,5 @@
     <string name="number_separator_dot">1,234.56</string>
     <string name="status_bill_incomplete">Recibo incompleto</string>
     <string name="filter_bill_incomplete">Recibos incompletos</string>
+    <string name="msg_goodby_tenant">Buen %1$s</string>
 </resources>

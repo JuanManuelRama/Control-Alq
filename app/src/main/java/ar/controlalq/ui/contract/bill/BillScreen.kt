@@ -1,4 +1,4 @@
-﻿package ar.controlalq.ui.contract.bill
+package ar.controlalq.ui.contract.bill
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -32,8 +32,6 @@ import ar.controlalq.R
 import ar.controlalq.message.BillMessageFormatter
 import ar.controlalq.message.WhatsAppMessenger
 import ar.controlalq.ui.components.form.DiscardChangesDialog
-import ar.controlalq.ui.util.LocalNumberLocale
-import ar.controlalq.ui.util.rememberDateFormatters
 
 @Composable
 fun BillScreen(
@@ -43,8 +41,6 @@ fun BillScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val dates = rememberDateFormatters()
-    val numberLocale = LocalNumberLocale.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var changedBillIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
@@ -136,7 +132,7 @@ fun BillScreen(
                             WhatsAppMessenger.sendMessage(
                                 context,
                                 draft.contract.tenant.phone,
-                                BillMessageFormatter.format(context, draft, dates.locale, numberLocale)
+                                BillMessageFormatter.format(context, draft)
                             )
                         },
                         onChangesChanged = { hasChanges ->

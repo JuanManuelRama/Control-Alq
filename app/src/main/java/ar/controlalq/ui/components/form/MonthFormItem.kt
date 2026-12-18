@@ -27,16 +27,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
-import ar.controlalq.ui.util.rememberDateFormatters
+import ar.controlalq.ui.util.DateFormatter
 import java.time.Month
 import java.time.YearMonth
 
 @Composable
 internal fun MonthFormItemContent(item: MonthFormItemState, error: Error, modifier: Modifier) {
-    val dates = rememberDateFormatters()
     var open by remember { mutableStateOf(false) }
     OutlinedTextField(
-        value = item.value?.let(dates::shortMonth) ?: "",
+        value = item.value?.let(DateFormatter::shortMonth) ?: "",
         onValueChange = {},
         label = { Text(item.displayLabel) },
         supportingText = { Text(error.renderMessage()) },
@@ -73,7 +72,7 @@ internal fun MonthFormItemContent(item: MonthFormItemState, error: Error, modifi
                                     enabled = year != null,
                                     onClick = { item.onValueChange(YearMonth.of(year!!, month)); open = false },
                                     modifier = Modifier.weight(1f).semantics { selected = item.value?.let { it.year == year && it.month == month } == true }
-                                ) { Text(dates.monthName(month)) }
+                                ) { Text(DateFormatter.monthName(month)) }
                             }
                         }
                     }

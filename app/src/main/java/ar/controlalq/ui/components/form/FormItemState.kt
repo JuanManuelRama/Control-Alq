@@ -2,10 +2,10 @@ package ar.controlalq.ui.components.form
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import ar.controlalq.ui.components.picker.PickerInputs
 import java.time.LocalDate
 import java.time.YearMonth
@@ -72,7 +72,7 @@ data class TextFormItemState(
     val textStyle: TextStyle? = null,
     val showLabel: Boolean = true,
     val modifiable: Boolean = true,
-    val visualTransformation: VisualTransformation = VisualTransformation.None
+    val outputTransformation: OutputTransformation? = null
 ) : ValidatedFormItemState<String> {
     override val label: String get() = this.field
     override val isEmpty: Boolean get() = value.isBlank()

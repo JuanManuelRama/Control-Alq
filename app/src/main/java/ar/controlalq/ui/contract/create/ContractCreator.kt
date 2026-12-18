@@ -50,7 +50,7 @@ import ar.controlalq.ui.property.PropertyInputs
 import ar.controlalq.ui.service.ServiceCreator
 import ar.controlalq.ui.service.ServiceInputs
 import ar.controlalq.ui.util.getCurrencySymbol
-import ar.controlalq.ui.util.rememberNumberVisualTransformation
+import ar.controlalq.ui.util.rememberNumberOutputTransformation
 import ar.controlalq.ui.util.toInputBigDecimal
 
 @Composable
@@ -72,7 +72,7 @@ fun ContractCreator(
         contract = PhoneContactPicker()
     ) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        val (name, phone) = queryPhoneDetails(context, uri)
+        val [name, phone] = queryPhoneDetails(context, uri)
         onInputsChanged(
             inputs.copy(
                 tenantName = name.ifBlank { inputs.tenantName },
@@ -184,7 +184,7 @@ fun ContractCreator(
             validate = { Validate(it).isLong().isPositive().isMultipleOf(100L, R.string.validation_last_two_digits_zero) },
             prefix = { Text(getCurrencySymbol()) },
             onValueChange = { onInputsChanged(inputs.copy(rent = it)) },
-            visualTransformation = rememberNumberVisualTransformation()
+            outputTransformation = rememberNumberOutputTransformation()
         )
         MultiPickerItem(
             label = stringResource(R.string.label_services),

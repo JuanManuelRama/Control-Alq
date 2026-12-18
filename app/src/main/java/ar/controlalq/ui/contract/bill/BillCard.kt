@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
 import ar.controlalq.model.Bill
-import ar.controlalq.ui.util.rememberDateFormatters
+import ar.controlalq.ui.util.DateFormatter
 import java.time.YearMonth
 
 /** Displays a finite collection of bill cards supplied by the caller. */
@@ -45,7 +45,6 @@ fun BillCards(
     navigationEnabled: Boolean = true,
     content: @Composable (Bill) -> Unit
 ) {
-    val dates = rememberDateFormatters()
     val billStates = rememberSaveableStateHolder()
     val index = bills.indexOfFirst { it.month == selectedMonth }
     if (index < 0) return
@@ -62,7 +61,7 @@ fun BillCards(
     // A preview is not a selection: commit only once the drag/fling has settled.
     LaunchedEffect(pager) {
         snapshotFlow { pager.isScrollInProgress to pager.settledPage }
-            .collect { (scrolling, page) ->
+            .collect { [scrolling, page] ->
                 if (!scrolling && currentNavigationEnabled) {
                     currentBills.getOrNull(page)?.let { currentOnSelect(it.month) }
                 }
@@ -95,7 +94,7 @@ fun BillCards(
                                 .semantics { selected = isCurrent }
                         ) {
                             Text(
-                                text = dates.month(bill.month) + if (isCurrent) currentSuffix else ""
+                                text = DateFormatter.month(bill.month) + if (isCurrent) currentSuffix else ""
                             )
                         }
                     }
@@ -125,7 +124,7 @@ fun BillCards(
                 enabled = navigationEnabled,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(dates.month(selectedMonth))
+                Text(DateFormatter.month(selectedMonth))
             }
             TextButton(
                 onClick = { onSelect(bills[index + 1].month) },

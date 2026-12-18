@@ -29,7 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ar.controlalq.R
 import ar.controlalq.model.Contract
-import ar.controlalq.ui.util.rememberDateFormatters
+import ar.controlalq.ui.util.DateFormatter
 import java.time.YearMonth
 
 data class ContractListItem(
@@ -57,7 +57,6 @@ fun ContractListCard(
     modifier: Modifier = Modifier,
     item: ContractListItem? = null
 ) {
-    val dates = rememberDateFormatters()
     Card(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick
@@ -79,7 +78,7 @@ fun ContractListCard(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = stringResource(R.string.duration_to_format, dates.month(contract.finishingMonth)),
+                    text = stringResource(R.string.duration_to_format, DateFormatter.month(contract.finishingMonth)),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
