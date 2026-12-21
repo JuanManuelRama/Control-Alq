@@ -189,6 +189,7 @@ fun ContractCreator(
             createNewLabel = stringResource(R.string.picker_create_service),
             items = services,
             selectedItems = inputs.selectedServices,
+            mandatory = false,
             pickerInputs = inputs.servicePicker,
             onPickerInputsChanged = {
                 onInputsChanged(inputs.copy(servicePicker = it,
